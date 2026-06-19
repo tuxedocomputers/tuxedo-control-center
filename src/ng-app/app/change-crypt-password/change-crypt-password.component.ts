@@ -28,6 +28,7 @@ import {
 } from '@angular/forms';
 import type { IDrive } from '../../../common/models/IDrive';
 import { FormErrorStateMatcher } from '../../common/formErrorStateMatcher';
+import type { ConfirmDialogData } from '../dialog-confirm/dialog-confirm.component';
 // biome-ignore lint: injection token
 import { UtilsService } from '../utils.service';
 
@@ -133,17 +134,17 @@ export class ChangeCryptPasswordComponent implements OnInit {
             const status = await window.ipc.changeCryptPassword(oldPassword, newPassword, confirmPassword, cryptDrive);
 
             if (status === 0) {
-                this.successTextCryptsetup = $localize`:@@cryptfinishprocess:Crypt password changed successfully`;
-                this.errorTextCryptsetup = '';
+                await this.successDialog();
 
                 return true;
             }
 
+            await this.errorDialog();
+
             return false;
         } catch (err: unknown) {
+            await this.errorDialog();
             console.error(`change-crypt-password: changeCryptPassword failed => ${err}`);
-            this.successTextCryptsetup = '';
-            this.errorTextCryptsetup = $localize`:@@errornewpassword:Error: Could not change crypt password (wrong old crypt password?)`;
 
             return false;
         }
@@ -172,5 +173,23 @@ export class ChangeCryptPasswordComponent implements OnInit {
 
             return null;
         };
+    }
+
+    private async successDialog() {
+        const config: ConfirmDialogData = {
+            title: $localize`:@@cryptDialogSuccessTitle:The changes have been applied`,
+            description: $localize`:@@cryptDialogSuccessDescription:Crypt password changed successfully.`,
+            buttonConfirmLabel: $localize`:@@dialogContinue:Continue`,
+        };
+        await this.utils.confirmDialog(config).then();
+    }
+
+    private async errorDialog() {
+        const config: ConfirmDialogData = {
+            title: $localize`:@@cryptDialogErrorTitle:An Error occured!`,
+            description: $localize`:@@cryptDialogErrorDescription:Crypt password could not be changed.`,
+            buttonConfirmLabel: $localize`:@@dialogContinue:Continue`,
+        };
+        await this.utils.confirmDialog(config).then();
     }
 }

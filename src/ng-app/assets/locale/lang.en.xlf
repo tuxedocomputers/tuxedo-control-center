@@ -1502,11 +1502,11 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">Show Passwords</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">82</context>
+          <context context-type="linenumber">83</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">91</context>
+          <context context-type="linenumber">92</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptButtonHidePassword" datatype="html">
@@ -1514,23 +1514,15 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">Hide Passwords</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">88</context>
+          <context context-type="linenumber">89</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="cryptfinishprocess" datatype="html">
-        <source>Crypt password changed successfully</source>
-        <target state="translated">Crypt password changed successfully</target>
+      <trans-unit id="cryptDialogSuccessDescription" datatype="html">
+        <source>Crypt password changed successfully.</source>
+        <target state="translated">Crypt password changed successfully.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">136</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="errornewpassword" datatype="html">
-        <source>Error: Could not change crypt password (wrong old crypt password?)</source>
-        <target state="translated">Error: Could not change crypt password (wrong old crypt password?)</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">146</context>
+          <context context-type="linenumber">181</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptPasswordPlaceholderCryptPassword" datatype="html">
@@ -1538,7 +1530,7 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">Current Password</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">51,53</context>
+          <context context-type="linenumber">44,46</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptPasswordPlaceholderNewPassword" datatype="html">
@@ -1546,7 +1538,7 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">New Password</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">62,64</context>
+          <context context-type="linenumber">55,57</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptPasswordPlaceholderConfirmPassword" datatype="html">
@@ -1554,7 +1546,7 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">Confirm New Password</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">75,77</context>
+          <context context-type="linenumber">68,70</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptButtonSave" datatype="html">
@@ -1562,7 +1554,7 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">Save</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">90,94</context>
+          <context context-type="linenumber">83,87</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptPasswordNotMatch" datatype="html">
@@ -1570,7 +1562,7 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="new">Passwords do not match</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">84,85</context>
+          <context context-type="linenumber">77,78</context>
         </context-group>
       </trans-unit>
       <trans-unit id="msgboxMessageServiceUnavailable" datatype="html">
@@ -2690,6 +2682,14 @@ Commercial register number - Part B of the commercial register - 27755
       <trans-unit id="dialogContinue" datatype="html">
         <source>Continue</source>
         <target state="translated">Continue</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">191</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/charging-settings/charging-settings.component.ts</context>
           <context context-type="linenumber">236</context>
@@ -3848,7 +3848,7 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="new">Drive</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">36,38</context>
+          <context context-type="linenumber">29,31</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptPasswordNotASCII" datatype="html">
@@ -3856,7 +3856,31 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="new"> Input can only be ASCII </target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">85,89</context>
+          <context context-type="linenumber">78,82</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cryptDialogSuccessTitle" datatype="html">
+        <source>The changes have been applied</source>
+        <target state="new">The changes have been applied</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cryptDialogErrorTitle" datatype="html">
+        <source>An Error occured!</source>
+        <target state="new">An Error occured!</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">189</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cryptDialogErrorDescription" datatype="html">
+        <source>Crypt password could not be changed.</source>
+        <target state="new">Crypt password could not be changed.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">190</context>
         </context-group>
       </trans-unit>
     </body>
