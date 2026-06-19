@@ -18,9 +18,16 @@
  */
 
 import { Component, type OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import {
+    type AbstractControl,
+    FormControl,
+    FormGroup,
+    type ValidationErrors,
+    type ValidatorFn,
+    Validators,
+} from '@angular/forms';
 import type { IDrive } from '../../../common/models/IDrive';
-import { FormErrorStateMatcher } from '../../../ng-app/common/formErrorStateMatcher';
+import { FormErrorStateMatcher } from '../../common/formErrorStateMatcher';
 // biome-ignore lint: injection token
 import { UtilsService } from '../utils.service';
 
@@ -31,71 +38,81 @@ import { UtilsService } from '../utils.service';
     standalone: false,
 })
 export class ChangeCryptPasswordComponent implements OnInit {
-    matcher: FormErrorStateMatcher = new FormErrorStateMatcher();
-    buttonType: string = 'password';
-    show_password_button_text: string = '';
-    successtext_cryptsetup: string = '';
-    errortext_cryptsetup: string = '';
-    crypt_drives: IDrive[] = [];
-    minLength: number = 1;
-    maxLength: number = 512;
-
-    passwordFormGroup: FormGroup;
+    public matcher: FormErrorStateMatcher = new FormErrorStateMatcher();
+    private buttonType: string = 'password';
+    public showPasswordButtonText: string = '';
+    public successTextCryptsetup: string = '';
+    public errorTextCryptsetup: string = '';
+    public cryptDrive: string = '';
+    public cryptDrives: string[] = [];
+    public minLength: number = 1;
+    public maxLength: number = 512;
+    public passwordFormGroup: FormGroup = new FormGroup(
+        {
+            cryptDrive: new FormControl('', []),
+            cryptPassword: new FormControl('', [
+                Validators.required,
+                Validators.minLength(this.minLength),
+                Validators.maxLength(this.maxLength),
+            ]),
+            newPassword: new FormControl('', [
+                Validators.required,
+                Validators.minLength(this.minLength),
+                Validators.maxLength(this.maxLength),
+            ]),
+            confirmPassword: new FormControl('', [
+                Validators.required,
+                Validators.minLength(this.minLength),
+                Validators.maxLength(this.maxLength),
+            ]),
+        },
+        { validators: [this.confirmValidation()] },
+    );
 
     constructor(private utils: UtilsService) {}
 
-    async ngOnInit(): Promise<void> {
-        this.passwordFormGroup = new FormGroup(
-            {
-                cryptPassword: new FormControl('', [
-                    Validators.required,
-                    Validators.minLength(this.minLength),
-                    Validators.maxLength(this.maxLength),
-                ]),
-                newPassword: new FormControl('', [
-                    Validators.required,
-                    Validators.minLength(this.minLength),
-                    Validators.maxLength(this.maxLength),
-                ]),
-                confirmPassword: new FormControl('', [
-                    Validators.required,
-                    Validators.minLength(this.minLength),
-                    Validators.maxLength(this.maxLength),
-                ]),
-            },
-            { validators: [this.confirmValidation] },
-        );
+    public async ngOnInit(): Promise<void> {
+        this.cryptDrives = (await window.ipc.getCryptDrives()).map((drive: IDrive): string => drive.devPath);
 
-        this.crypt_drives = (await window.driveController.getDrives()).filter((x: IDrive): boolean => x.crypt);
+        if (this.cryptDrives?.length !== 0) {
+            this.passwordFormGroup.patchValue({ cryptDrive: this.cryptDrives[0] });
+        }
 
         this.buttonType = 'password';
-        this.show_password_button_text = $localize`:@@cryptButtonShowPassword:Show Passwords`;
+        this.showPasswordButtonText = $localize`:@@cryptButtonShowPassword:Show Passwords`;
     }
 
     public showPassword(): void {
         if (this.buttonType === 'password') {
             this.buttonType = 'text';
-            this.show_password_button_text = $localize`:@@cryptButtonHidePassword:Hide Passwords`;
+            this.showPasswordButtonText = $localize`:@@cryptButtonHidePassword:Hide Passwords`;
         } else {
             this.buttonType = 'password';
-            this.show_password_button_text = $localize`:@@cryptButtonShowPassword:Show Passwords`;
+            this.showPasswordButtonText = $localize`:@@cryptButtonShowPassword:Show Passwords`;
         }
     }
 
-    async changePassword(): Promise<void> {
+    public async changePassword(): Promise<void> {
         this.utils.pageDisabled = true;
+
         this.changeCryptPassword().then((execStatus: boolean): void => {
             if (execStatus) {
                 this.passwordFormGroup.setValue({
+                    cryptDrive: '',
                     cryptPassword: '',
                     newPassword: '',
                     confirmPassword: '',
                 });
 
                 // clearing error status, otherwise input fields are marked as errors after success
+                this.passwordFormGroup.get('cryptDrive')?.setErrors(null);
                 this.passwordFormGroup.get('cryptPassword')?.setErrors(null);
                 this.passwordFormGroup.get('newPassword')?.setErrors(null);
                 this.passwordFormGroup.get('confirmPassword')?.setErrors(null);
+
+                if (this.cryptDrives?.length !== 0) {
+                    this.passwordFormGroup.patchValue({ cryptDrive: this.cryptDrives[0] });
+                }
             }
 
             this.utils.pageDisabled = false;
@@ -103,50 +120,57 @@ export class ChangeCryptPasswordComponent implements OnInit {
     }
 
     private async changeCryptPassword(): Promise<boolean> {
-        const newPassword: string = this.passwordFormGroup.get('newPassword')?.value;
         const oldPassword: string = this.passwordFormGroup.get('cryptPassword')?.value;
+        const newPassword: string = this.passwordFormGroup.get('newPassword')?.value;
         const confirmPassword: string = this.passwordFormGroup.get('confirmPassword')?.value;
+        const cryptDrive: string = this.passwordFormGroup.get('cryptDrive')?.value;
 
-        if (newPassword === '' || newPassword !== confirmPassword || oldPassword === '') {
+        if (oldPassword === '' || newPassword === '' || newPassword !== confirmPassword || cryptDrive === '') {
             return false;
         }
 
         try {
-            await window.ipc.changeCryptPassword(newPassword, oldPassword, confirmPassword);
-            this.successtext_cryptsetup = $localize`:@@cryptfinishprocess:Crypt password changed successfully`;
-            this.errortext_cryptsetup = '';
-            return true;
+            const status = await window.ipc.changeCryptPassword(oldPassword, newPassword, confirmPassword, cryptDrive);
+
+            if (status === 0) {
+                this.successTextCryptsetup = $localize`:@@cryptfinishprocess:Crypt password changed successfully`;
+                this.errorTextCryptsetup = '';
+
+                return true;
+            }
+
+            return false;
         } catch (err: unknown) {
             console.error(`change-crypt-password: changeCryptPassword failed => ${err}`);
-            this.successtext_cryptsetup = '';
-            this.errortext_cryptsetup = $localize`:@@errornewpassword:Error: Could not change crypt password (wrong old crypt password?)`;
+            this.successTextCryptsetup = '';
+            this.errorTextCryptsetup = $localize`:@@errornewpassword:Error: Could not change crypt password (wrong old crypt password?)`;
+
             return false;
         }
     }
 
-    private confirmValidation(
-        group: FormGroup,
-    ): null | { containsSpecialCharacter: boolean } | { notSame: boolean } | undefined {
-        const password: string = group.get('newPassword')?.value;
-        const confirmPassword: string = group.get('confirmPassword')?.value;
+    private confirmValidation(): ValidatorFn {
+        return (control: AbstractControl): ValidationErrors | null => {
+            const newPassword: string = control.get('newPassword')?.value;
+            const confirmPassword: string = control.get('confirmPassword')?.value;
 
-        const specialCharacters = ["'", '"', '`', '\\'];
-        const checkSpecialCharacters = (str: string): boolean => {
-            return specialCharacters.some((char) => str?.includes(char));
-        };
-        const containsSpecialCharacter: boolean =
-            checkSpecialCharacters(password) || checkSpecialCharacters(confirmPassword);
+            // matches character in the range between ! (index 33) and ~ (index 126)
+            const isASCII = (str: string): boolean => {
+                return /^[\x21-\x7E]*$/.test(str);
+            };
 
-        if (password === confirmPassword && !containsSpecialCharacter) {
+            const isNewPasswordASCII: boolean = isASCII(newPassword);
+            const isConfirmPasswordASCII: boolean = isASCII(newPassword);
+
+            if (isNewPasswordASCII !== true || isConfirmPasswordASCII !== true) {
+                return { notASCII: true };
+            }
+
+            if (newPassword !== confirmPassword) {
+                return { notSame: true };
+            }
+
             return null;
-        }
-
-        if (containsSpecialCharacter) {
-            return { containsSpecialCharacter: true };
-        }
-
-        if (password !== confirmPassword) {
-            return { notSame: true };
-        }
+        };
     }
 }
