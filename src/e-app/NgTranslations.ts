@@ -24,7 +24,7 @@ import {
     DefaultProfileIDs,
     type IProfileTextMappings,
     LegacyDefaultProfileIDs,
-} from '../common/models/DefaultProfiles';
+} from '../common/models/TCCProfileDefines';
 
 /**
  * Loading of angular generated translation files. Workaround

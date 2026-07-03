@@ -845,6 +845,10 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             profile.cpu.noTurbo = defaultCustomProfile.cpu.noTurbo;
         }
 
+        if (profile.display === undefined) {
+            profile.display = {};
+        }
+
         if (profile.display.useRefRate === undefined) {
             profile.display.useRefRate = false;
         }

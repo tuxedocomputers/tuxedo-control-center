@@ -31,7 +31,7 @@ import {
     DefaultProfileIDs,
     type IProfileTextMappings,
     LegacyDefaultProfileIDs,
-} from '../../common/models/DefaultProfiles';
+} from '../../common/models/TCCProfileDefines';
 import type { ITccProfile } from '../../common/models/TccProfile';
 import type { BrightnessModeString } from '../../e-app/backendAPIs/brightnessAPI';
 import {

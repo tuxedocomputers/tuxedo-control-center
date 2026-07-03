@@ -31,6 +31,7 @@ import { defaultFanProfiles, type ITccFanProfile } from '../models/TccFanTable';
 import { generateProfileId, type ITccProfile } from '../models/TccProfile';
 import { defaultSettings, deviceCustomSettings, type ITccSettings } from '../models/TccSettings';
 import type { WebcamPreset } from '../models/TccWebcamSettings';
+import { deviceSetupMap } from '../models/device-profiles/DeviceSetup';
 
 export class ConfigHandler {
     public settingsFileMod: number;
@@ -245,11 +246,22 @@ export class ConfigHandler {
         return JSON.parse(JSON.stringify(config));
     }
 
-    public getDefaultProfiles(devID?: DeviceID): ITccProfile[] {
-        let deviceDefaultProfiles: ITccProfile[] = deviceProfiles.get(devID.tuxDev);
-        if (deviceDefaultProfiles === undefined) {
-            deviceDefaultProfiles = defaultProfiles;
+    public getDefaultProfiles(devID: DeviceID): ITccProfile[] {
+        let deviceDefaultProfiles: ITccProfile[];
+
+        let devSetup = deviceSetupMap.get(devID.tuxDev);
+        if (devSetup !== undefined) {
+            deviceDefaultProfiles = devSetup.getFixedProfiles(devID);
+        } else {
+            // Old per-device profile structure
+            deviceDefaultProfiles = deviceProfiles.get(devID.tuxDev);
+
+            // Fallback for no per-device profiles
+            if (deviceDefaultProfiles === undefined) {
+                deviceDefaultProfiles = defaultProfiles;
+            }
         }
+
         return this.copyConfig<ITccProfile[]>(deviceDefaultProfiles);
     }
 
@@ -258,17 +270,37 @@ export class ConfigHandler {
     }
 
     public getDefaultCustomProfiles(devID: DeviceID): ITccProfile[] {
-        let defaultCustomProfiles: ITccProfile[] = deviceCustomProfiles.get(devID.tuxDev);
-        if (defaultCustomProfiles === undefined) {
-            defaultCustomProfiles = [this.getDefaultCustomProfile()];
+        let defaultCustomProfiles: ITccProfile[];
+
+        let devSetup = deviceSetupMap.get(devID.tuxDev);
+        if (devSetup !== undefined) {
+            defaultCustomProfiles = devSetup.getCustomProfiles(devID);
+        } else {
+            // Old per-device profile structure
+            defaultCustomProfiles = deviceCustomProfiles.get(devID.tuxDev);
+
+            // Fallback for no per-device profiles
+            if (defaultCustomProfiles === undefined) {
+                defaultCustomProfiles = [this.getDefaultCustomProfile()];
+            }
         }
         return this.copyConfig<ITccProfile[]>(defaultCustomProfiles);
     }
 
     public getDefaultSettings(devID: DeviceID): ITccSettings {
-        let findDefaultSettings: ITccSettings = deviceCustomSettings.get(devID.tuxDev);
-        if (findDefaultSettings === undefined) {
-            findDefaultSettings = defaultSettings;
+        let findDefaultSettings: ITccSettings;
+
+        let devSetup = deviceSetupMap.get(devID.tuxDev);
+        if (devSetup !== undefined) {
+            findDefaultSettings = devSetup.getConfig(devID);
+        } else {
+            // Old per-device settings structure
+            findDefaultSettings = deviceCustomSettings.get(devID.tuxDev);
+
+            // Fallback for no per-device settings
+            if (findDefaultSettings === undefined) {
+                findDefaultSettings = defaultSettings;
+            }
         }
         return this.copyConfig<ITccSettings>(findDefaultSettings);
     }

@@ -17,20 +17,20 @@
  * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { DefaultProfileIDs, LegacyDefaultProfileIDs } from './DefaultProfiles';
+import { DefaultProfileIDs, LegacyDefaultProfileIDs } from './TCCProfileDefines';
 import type { ITccFanProfile } from './TccFanTable';
 
 export interface ITccProfile {
     id: string;
     name: string;
     description: string;
-    display: ITccProfileDisplay;
-    cpu: ITccProfileCpu;
-    webcam: ITccProfileWebCam;
-    fan: ITccProfileFanControl;
-    odmProfile: ITccODMProfile;
-    odmPowerLimits: ITccODMPowerLimits;
-    nvidiaPowerCTRLProfile: ITccNVIDIAPowerCTRLProfile;
+    display?: ITccProfileDisplay;
+    cpu?: ITccProfileCpu;
+    webcam?: ITccProfileWebCam;
+    fan?: ITccProfileFanControl;
+    odmProfile?: ITccODMProfile;
+    odmPowerLimits?: ITccODMPowerLimits;
+    nvidiaPowerCTRLProfile?: ITccNVIDIAPowerCTRLProfile;
 }
 
 export class TccProfile implements ITccProfile {
@@ -59,23 +59,23 @@ export class TccProfile implements ITccProfile {
 }
 
 export interface ITccProfileDisplay {
-    brightness: number;
-    useBrightness: boolean;
-    refreshRate: number;
-    useRefRate: boolean;
-    xResolution: number;
-    yResolution: number;
-    useResolution: boolean;
+    brightness?: number;
+    useBrightness?: boolean;
+    refreshRate?: number;
+    useRefRate?: boolean;
+    xResolution?: number;
+    yResolution?: number;
+    useResolution?: boolean;
 }
 
 interface ITccProfileCpu {
-    onlineCores: number;
-    useMaxPerfGov: boolean;
-    scalingMinFrequency: number;
-    scalingMaxFrequency: number | FrequencyConfig;
-    governor: string; // unused: see CpuWorker.ts->applyCpuProfile(...)
-    energyPerformancePreference: string;
-    noTurbo: boolean;
+    onlineCores?: number;
+    useMaxPerfGov?: boolean;
+    scalingMinFrequency?: number;
+    scalingMaxFrequency?: number | FrequencyConfig;
+    governor?: string; // unused: see CpuWorker.ts->applyCpuProfile(...)
+    energyPerformancePreference?: string;
+    noTurbo?: boolean;
 }
 
 export enum FrequencyConfig {
@@ -83,29 +83,29 @@ export enum FrequencyConfig {
 }
 
 interface ITccProfileWebCam {
-    status: boolean;
-    useStatus: boolean;
+    status?: boolean;
+    useStatus?: boolean;
 }
 
 interface ITccProfileFanControl {
-    useControl: boolean;
-    fanProfile: string;
-    minimumFanspeed: number;
-    maximumFanspeed: number;
-    offsetFanspeed: number;
-    customFanCurve: ITccFanProfile;
+    useControl?: boolean;
+    fanProfile?: string;
+    minimumFanspeed?: number;
+    maximumFanspeed?: number;
+    offsetFanspeed?: number;
+    customFanCurve?: ITccFanProfile;
 }
 
 export interface ITccODMProfile {
-    name: string;
+    name?: string;
 }
 
 export interface ITccODMPowerLimits {
-    tdpValues: number[];
+    tdpValues?: number[];
 }
 
 interface ITccNVIDIAPowerCTRLProfile {
-    cTGPOffset: number;
+    cTGPOffset?: number;
 }
 
 export function generateProfileId(): string {
@@ -123,3 +123,9 @@ profileImageMap.set(DefaultProfileIDs.MaxEnergySave, 'icon_profile_energysaver.s
 profileImageMap.set(DefaultProfileIDs.Quiet, 'icon_profile_quiet4.svg');
 profileImageMap.set(DefaultProfileIDs.Office, 'icon_profile_default.svg');
 profileImageMap.set(DefaultProfileIDs.HighPerformance, 'icon_profile_performance.svg');
+
+profileImageMap.set(DefaultProfileIDs.Mobile, 'icon_profile_energysaver.svg');
+profileImageMap.set(DefaultProfileIDs.WorkMaxPerformance, 'icon_profile_performance.svg');
+profileImageMap.set(DefaultProfileIDs.WorkQuietHighPerformance, 'icon_profile_quiet4.svg');
+profileImageMap.set(DefaultProfileIDs.Gaming, 'icon_profile_performance.svg');
+profileImageMap.set(DefaultProfileIDs.QuietGaming, 'icon_profile_quiet3.svg');

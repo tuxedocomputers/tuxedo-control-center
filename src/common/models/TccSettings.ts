@@ -17,7 +17,8 @@
  * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { defaultCustomProfile, defaultMobileCustomProfileID, TUXEDODevice } from './DefaultProfiles';
+import { defaultCustomProfile, TUXEDODevice } from './DefaultProfiles';
+import { defaultMobileCustomProfileID } from './TCCProfileDefines';
 
 export enum ProfileStates {
     AC = 'power_ac',

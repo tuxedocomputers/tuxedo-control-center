@@ -17,29 +17,9 @@
  * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { defaultCustomProfileID, defaultMobileCustomProfileID, DefaultProfileIDs } from './TCCProfileDefines';
 import { customFanPreset } from './TccFanTable';
 import type { ITccProfile } from './TccProfile';
-
-export enum LegacyDefaultProfileIDs {
-    Default = '__legacy_default__',
-    CoolAndBreezy = '__legacy_cool_and_breezy__',
-    PowersaveExtreme = '__legacy_powersave_extreme__',
-}
-
-export enum DefaultProfileIDs {
-    MaxEnergySave = '__profile_max_energy_save__',
-    Quiet = '__profile_silent__',
-    Office = '__office__',
-    HighPerformance = '__high_performance__',
-}
-
-const defaultCustomProfileID = '__default_custom_profile__';
-export const defaultMobileCustomProfileID = '__default_mobile_custom_profile__';
-
-export interface IProfileTextMappings {
-    name: string;
-    description: string;
-}
 
 const maxEnergySave: ITccProfile = {
     id: DefaultProfileIDs.MaxEnergySave,
@@ -440,7 +420,7 @@ export enum TUXEDODevice {
 export class DeviceID {
     tuxDev: TUXEDODevice = TUXEDODevice.UNKNOWN;
     nvidiaDGPUModelName: string | undefined;
-};
+}
 
 /*
  * Device specific default profiles
