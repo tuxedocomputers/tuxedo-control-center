@@ -32,18 +32,18 @@ Boolean GetModuleInfo(const CallbackInfo &info) {
     Object moduleInfo = info[0].As<Object>();
     std::string version;
 
-    bool result = io.GetModuleVersion(version);
+    io.GetModuleVersion(version);
     moduleInfo.Set("version", version);
-    
+
     std::string activeInterface;
     if (io.DeviceInterfaceIdStr(activeInterface)) {
         moduleInfo.Set("activeInterface", activeInterface);
     } else {
         moduleInfo.Set("activeInterface", "inactive");
     }
-    
+
     std::string deviceIdStr;
-    io.DeviceModelIdStr(deviceIdStr);
+    bool result = io.DeviceModelIdStr(deviceIdStr);
     moduleInfo.Set("model", deviceIdStr);
 
     return Boolean::New(info.Env(), result);
@@ -70,10 +70,7 @@ Boolean WmiAvailable(const CallbackInfo &info) {
 
     std::string modVersion, modAPIMinVersion;
 
-    bool availability = io.GetModuleVersion(modVersion) &&
-                        io.GetModuleAPIMinVersion(modAPIMinVersion) &&
-                        CheckMinVersionByStrings(modVersion, modAPIMinVersion) &&
-                        io.WmiAvailable();
+    bool availability = io.WmiAvailable();
 
     return Boolean::New(info.Env(), availability);
 }

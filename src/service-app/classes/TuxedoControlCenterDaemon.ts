@@ -230,7 +230,11 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 const modInfo = new ModuleInfo();
                 if (TuxedoIOAPI.wmiAvailable()) {
                     TuxedoIOAPI.getModuleInfo(modInfo);
-                    this.logLine(`tuxedo-io ver ${modInfo.version} [ interface: ${modInfo.activeInterface} ]`);
+                    if (modInfo.version !== '') {
+                        this.logLine(`tuxedo-io ver ${modInfo.version} [ interface: ${modInfo.activeInterface} ]`);
+                    } else {
+                        this.logLine(`tuxedo-io [ interface: ${modInfo.activeInterface} ]`);
+                    }
                 }
             }
         } else if (process.argv.includes('--stop')) {
