@@ -1,5 +1,9 @@
 # Changelog
 
+## [] - UNRELEASED
+### Added
+- Aquaris menu for Stellaris Gen8 Intel
+
 ## [3.0.9] - 2026-08-10
 ### Changed
 - Electron 42 instead of Electron 43
