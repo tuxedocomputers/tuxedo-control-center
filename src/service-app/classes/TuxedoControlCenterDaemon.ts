@@ -25,7 +25,7 @@ import { CpuController } from '../../common/classes/CpuController';
 import { DMIController } from '../../common/classes/DMIController';
 import { ScalingDriver } from '../../common/classes/LogicalCpuController';
 import { TccPaths } from '../../common/classes/TccPaths';
-import { defaultCustomProfile, TUXEDODevice } from '../../common/models/DefaultProfiles';
+import { defaultCustomProfile, DeviceID, TUXEDODevice } from '../../common/models/DefaultProfiles';
 import { customFanPreset, type ITccFanProfile } from '../../common/models/TccFanTable';
 import { FrequencyConfig, generateProfileId, type ITccProfile } from '../../common/models/TccProfile';
 import { type ITccSettings, ProfileStates } from '../../common/models/TccSettings';
@@ -50,6 +50,7 @@ import { TccDBusData } from './TccDBusInterface';
 import { TccDBusService } from './TccDBusService';
 import { WebcamWorker } from './WebcamWorker';
 import { YCbCr420WorkaroundWorker } from './YCbCr420WorkaroundWorker';
+import { spawnCmdAsync } from '../../common/classes/Utils';
 
 const tccPackage: any = require('../../package.json');
 
@@ -76,6 +77,9 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     private stateWorker: StateSwitcherWorker;
     private chargingWorker: ChargingWorker;
     private displayWorker: DisplayRefreshRateWorker;
+
+    public deviceID: DeviceID = new DeviceID();
+
     constructor() {
         super(TccPaths.PID_FILE);
         this.config = new ConfigHandler(
@@ -104,6 +108,9 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             async (err: unknown): Promise<void> => await this.catchError(err as Error),
         );
 
+        // Identify device
+        this.deviceID.tuxDev = this.identifyDevice();
+
         this.displayWorker = new DisplayRefreshRateWorker(this);
         this.loadConfigsAndProfiles();
         await this.setupSignalHandling();
@@ -116,7 +123,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         this.workers.push(new DisplayBacklightWorker(this));
         this.workers.push(new CpuWorker(this));
         this.workers.push(new WebcamWorker(this));
-        this.workers.push(new FanControlWorker(this, this.identifyDevice()));
+        this.workers.push(new FanControlWorker(this, this.deviceID.tuxDev));
         this.workers.push(new YCbCr420WorkaroundWorker(this));
         this.workers.push(new GpuInfoWorker(this, new AvailabilityService()));
         this.workers.push(new CpuPowerWorker(this));
@@ -265,7 +272,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     }
 
     public loadConfigsAndProfiles(): void {
-        const dev: TUXEDODevice = this.identifyDevice();
+        const dev: TUXEDODevice = this.deviceID.tuxDev;
         this.dbusData.device = JSON.stringify(dev);
         const aq: boolean = this.deviceHasAquaris(dev);
         this.dbusData.deviceHasAquaris = aq;
@@ -664,13 +671,12 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     }
 
     private getDefaultProfile(): ITccProfile {
-        // TODO, good reason why this is called all over again? just buffer variable, it doesn't change?
-        const dev: TUXEDODevice = this.identifyDevice();
+        const dev: TUXEDODevice = this.deviceID.tuxDev;
         return this.config.getDefaultProfiles(dev)[0];
     }
 
     private getAllProfiles(): ITccProfile[] {
-        const dev: TUXEDODevice = this.identifyDevice();
+        const dev: TUXEDODevice = this.deviceID.tuxDev;
         return this.config.getDefaultProfiles(dev).concat(this.customProfiles);
     }
 
@@ -746,7 +752,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     // todo: function too long, could be splitted with cpu, display, webcam, fan, odm subfunctions
     private fillDeviceSpecificDefaults(inputProfile: ITccProfile): ITccProfile {
         const profile: ITccProfile = JSON.parse(JSON.stringify(inputProfile));
-        const dev: TUXEDODevice = this.identifyDevice();
+        const dev: TUXEDODevice = this.deviceID.tuxDev;
 
         if (profile.id === undefined) {
             profile.id = generateProfileId();

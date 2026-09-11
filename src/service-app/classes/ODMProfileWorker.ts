@@ -44,7 +44,7 @@ export class ODMProfileWorker extends DaemonWorker {
     }
 
     public async onStart(): Promise<void> {
-        const dev = this.tccd.identifyDevice();
+        const dev = this.tccd.deviceID.tuxDev;
 
         if (
             ODMProfileWorker.tuxedoPlatformProfile.isAvailable() &&

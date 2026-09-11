@@ -437,6 +437,10 @@ export enum TUXEDODevice {
     BA1510,
 }
 
+export class DeviceID {
+    tuxDev: TUXEDODevice = TUXEDODevice.UNKNOWN;
+};
+
 /*
  * Device specific default profiles
  */
