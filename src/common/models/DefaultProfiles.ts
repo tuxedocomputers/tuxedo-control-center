@@ -439,6 +439,7 @@ export enum TUXEDODevice {
 
 export class DeviceID {
     tuxDev: TUXEDODevice = TUXEDODevice.UNKNOWN;
+    nvidiaDGPUModelName: string | undefined;
 };
 
 /*

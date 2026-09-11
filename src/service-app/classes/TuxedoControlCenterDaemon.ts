@@ -110,6 +110,12 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
 
         // Identify device
         this.deviceID.tuxDev = this.identifyDevice();
+        try {
+            this.deviceID.nvidiaDGPUModelName = await spawnCmdAsync('nvidia-smi', ['--query-gpu=gpu_name'], {});
+            this.deviceID.nvidiaDGPUModelName = this.deviceID.nvidiaDGPUModelName.trim();
+        } catch (err: unknown) {
+            // expected to fail and leave undefined if not available
+        }
 
         this.displayWorker = new DisplayRefreshRateWorker(this);
         this.loadConfigsAndProfiles();
