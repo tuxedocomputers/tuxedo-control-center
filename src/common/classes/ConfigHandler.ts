@@ -22,6 +22,7 @@ import * as path from 'node:path';
 import {
     defaultCustomProfile,
     deviceCustomProfiles,
+    DeviceID,
     deviceProfiles,
     type TUXEDODevice,
 } from '../models/DefaultProfiles';
@@ -131,7 +132,7 @@ export class ConfigHandler {
         }
         return objModified;
     }
-    public readProfiles(device: TUXEDODevice, filePath: string = this.pathProfiles): ITccProfile[] {
+    public readProfiles(devID: DeviceID, filePath: string = this.pathProfiles): ITccProfile[] {
         let idUpdated: boolean = false;
         const profiles: ITccProfile[] = this.readConfig<ITccProfile[]>(filePath).map(
             (profile: ITccProfile): ITccProfile => {
@@ -145,7 +146,7 @@ export class ConfigHandler {
         );
 
         let valueFilledFromDefault: boolean = false;
-        const defaultCustomProfiles: ITccProfile[] = this.getDefaultCustomProfiles(device);
+        const defaultCustomProfiles: ITccProfile[] = this.getDefaultCustomProfiles(devID);
         const defaultCustomProfilesIDs: string[] = defaultCustomProfiles.map((profile) => {
             return profile.id;
         });
@@ -244,8 +245,8 @@ export class ConfigHandler {
         return JSON.parse(JSON.stringify(config));
     }
 
-    public getDefaultProfiles(device?: TUXEDODevice): ITccProfile[] {
-        let deviceDefaultProfiles: ITccProfile[] = deviceProfiles.get(device);
+    public getDefaultProfiles(devID?: DeviceID): ITccProfile[] {
+        let deviceDefaultProfiles: ITccProfile[] = deviceProfiles.get(devID.tuxDev);
         if (deviceDefaultProfiles === undefined) {
             deviceDefaultProfiles = defaultProfiles;
         }
@@ -256,41 +257,41 @@ export class ConfigHandler {
         return this.copyConfig<ITccProfile>(defaultCustomProfile);
     }
 
-    public getDefaultCustomProfiles(device: TUXEDODevice): ITccProfile[] {
-        let defaultCustomProfiles: ITccProfile[] = deviceCustomProfiles.get(device);
+    public getDefaultCustomProfiles(devID: DeviceID): ITccProfile[] {
+        let defaultCustomProfiles: ITccProfile[] = deviceCustomProfiles.get(devID.tuxDev);
         if (defaultCustomProfiles === undefined) {
             defaultCustomProfiles = [this.getDefaultCustomProfile()];
         }
         return this.copyConfig<ITccProfile[]>(defaultCustomProfiles);
     }
 
-    public getDefaultSettings(device: TUXEDODevice): ITccSettings {
-        let findDefaultSettings: ITccSettings = deviceCustomSettings.get(device);
+    public getDefaultSettings(devID: DeviceID): ITccSettings {
+        let findDefaultSettings: ITccSettings = deviceCustomSettings.get(devID.tuxDev);
         if (findDefaultSettings === undefined) {
             findDefaultSettings = defaultSettings;
         }
         return this.copyConfig<ITccSettings>(findDefaultSettings);
     }
 
-    public getCustomProfilesNoThrow(device: TUXEDODevice): ITccProfile[] {
+    public getCustomProfilesNoThrow(devID: DeviceID): ITccProfile[] {
         try {
-            return this.readProfiles(device);
+            return this.readProfiles(devID);
         } catch (err: unknown) {
             console.error(`ConfigHandler: getCustomProfilesNoThrow failed => ${err}`);
-            return this.getDefaultCustomProfiles(device);
+            return this.getDefaultCustomProfiles(devID);
         }
     }
 
-    public getAllProfilesNoThrow(device: TUXEDODevice): ITccProfile[] {
-        return this.getDefaultProfiles().concat(this.getCustomProfilesNoThrow(device));
+    public getAllProfilesNoThrow(devID: DeviceID): ITccProfile[] {
+        return this.getDefaultProfiles(devID).concat(this.getCustomProfilesNoThrow(devID));
     }
 
-    public getSettingsNoThrow(device: TUXEDODevice): ITccSettings {
+    public getSettingsNoThrow(devID: DeviceID): ITccSettings {
         try {
             return this.readSettings();
         } catch (err: unknown) {
             console.error(`ConfigHandler: getSettingsNoThrow failed => ${err}`);
-            return this.getDefaultSettings(device);
+            return this.getDefaultSettings(devID);
         }
     }
 

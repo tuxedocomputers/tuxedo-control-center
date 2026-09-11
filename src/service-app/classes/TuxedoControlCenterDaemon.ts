@@ -272,16 +272,15 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     }
 
     public loadConfigsAndProfiles(): void {
-        const dev: TUXEDODevice = this.deviceID.tuxDev;
-        this.dbusData.device = JSON.stringify(dev);
-        const aq: boolean = this.deviceHasAquaris(dev);
+        this.dbusData.device = JSON.stringify(this.deviceID.tuxDev);
+        const aq: boolean = this.deviceHasAquaris(this.deviceID.tuxDev);
         this.dbusData.deviceHasAquaris = aq;
         this.dbusData.isUnsupportedConfigurableTGPDevice = this.getIsUnsupportedConfigurableTGPDevice();
-        this.readOrCreateConfigurationFiles(dev);
+        this.readOrCreateConfigurationFiles(this.deviceID);
 
         // Fill exported profile lists (for GUI)
         const defaultProfilesFilled: ITccProfile[] = this.config
-            .getDefaultProfiles(dev)
+            .getDefaultProfiles(this.deviceID)
             .map(this.fillDeviceSpecificDefaults, this);
         let customProfilesFilled: ITccProfile[] = this.customProfiles.map(this.fillDeviceSpecificDefaults, this);
 
@@ -424,7 +423,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         return missingSetting;
     }
 
-    private readOrCreateConfigurationFiles(device: TUXEDODevice): void {
+    private readOrCreateConfigurationFiles(devID: DeviceID): void {
         try {
             this.settings = this.config.readSettings();
             let missingSetting: boolean = false;
@@ -433,38 +432,38 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             // TODO purge settings no longer in ITccSettings
             if (this.settings.stateMap === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing statemap');
-                this.settings.stateMap = this.config.getDefaultSettings(device).stateMap;
+                this.settings.stateMap = this.config.getDefaultSettings(devID).stateMap;
                 missingSetting = true;
             }
             if (this.settings.cpuSettingsEnabled === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing cpuSettingsEnabled setting');
-                this.settings.cpuSettingsEnabled = this.config.getDefaultSettings(device).cpuSettingsEnabled;
+                this.settings.cpuSettingsEnabled = this.config.getDefaultSettings(devID).cpuSettingsEnabled;
                 missingSetting = true;
             }
             if (this.settings.fanControlEnabled === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing fanControlEnabled setting');
-                this.settings.fanControlEnabled = this.config.getDefaultSettings(device).fanControlEnabled;
+                this.settings.fanControlEnabled = this.config.getDefaultSettings(devID).fanControlEnabled;
                 missingSetting = true;
             }
             if (this.settings.keyboardBacklightControlEnabled === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing keyboardBacklightControlEnabled setting');
                 this.settings.keyboardBacklightControlEnabled =
-                    this.config.getDefaultSettings(device).keyboardBacklightControlEnabled;
+                    this.config.getDefaultSettings(devID).keyboardBacklightControlEnabled;
                 missingSetting = true;
             }
             if (this.settings.ycbcr420Workaround === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing ycbcr420Workaround setting');
-                this.settings.ycbcr420Workaround = this.config.getDefaultSettings(device).ycbcr420Workaround;
+                this.settings.ycbcr420Workaround = this.config.getDefaultSettings(devID).ycbcr420Workaround;
                 missingSetting = true;
             }
             if (this.settings.chargingProfile === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing chargingProfile setting');
-                this.settings.chargingProfile = this.config.getDefaultSettings(device).chargingProfile;
+                this.settings.chargingProfile = this.config.getDefaultSettings(devID).chargingProfile;
                 missingSetting = true;
             }
             if (this.settings.chargingPriority === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing chargingPriority setting');
-                this.settings.chargingPriority = this.config.getDefaultSettings(device).chargingPriority;
+                this.settings.chargingPriority = this.config.getDefaultSettings(devID).chargingPriority;
                 missingSetting = true;
             }
             if (this.settings.keyboardBacklightStates !== undefined && this.settings.keyboardStates === undefined) {
@@ -474,12 +473,12 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             }
             if (this.settings.keyboardStates === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing keyboardStates setting');
-                this.settings.keyboardStates = this.config.getDefaultSettings(device).keyboardStates;
+                this.settings.keyboardStates = this.config.getDefaultSettings(devID).keyboardStates;
                 missingSetting = true;
             }
             if (this.settings.lightbarStates === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing lightbarStates setting');
-                this.settings.lightbarStates = this.config.getDefaultSettings(device).lightbarStates;
+                this.settings.lightbarStates = this.config.getDefaultSettings(devID).lightbarStates;
                 missingSetting = true;
             }
             missingSetting = this.syncOutputPortsSetting();
@@ -491,7 +490,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             // No settings available, create default settings
             try {
                 if (this.settings === undefined) {
-                    this.settings = this.config.getDefaultSettings(device);
+                    this.settings = this.config.getDefaultSettings(devID);
                     this.syncOutputPortsSetting();
                 }
                 this.config.writeSettings(this.settings);
@@ -506,9 +505,9 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         }
 
         try {
-            this.customProfiles = this.config.readProfiles(device);
+            this.customProfiles = this.config.readProfiles(devID);
         } catch (_err: unknown) {
-            this.customProfiles = this.config.getDefaultCustomProfiles(device);
+            this.customProfiles = this.config.getDefaultCustomProfiles(devID);
             try {
                 this.config.writeProfiles(this.customProfiles);
                 this.logLine(`TuxedoControlCenterDaemon: Wrote default profiles: ${this.config.pathProfiles}`);
@@ -671,13 +670,11 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     }
 
     private getDefaultProfile(): ITccProfile {
-        const dev: TUXEDODevice = this.deviceID.tuxDev;
-        return this.config.getDefaultProfiles(dev)[0];
+        return this.config.getDefaultProfiles(this.deviceID)[0];
     }
 
     private getAllProfiles(): ITccProfile[] {
-        const dev: TUXEDODevice = this.deviceID.tuxDev;
-        return this.config.getDefaultProfiles(dev).concat(this.customProfiles);
+        return this.config.getDefaultProfiles(this.deviceID).concat(this.customProfiles);
     }
 
     public getCurrentProfile(): ITccProfile {
