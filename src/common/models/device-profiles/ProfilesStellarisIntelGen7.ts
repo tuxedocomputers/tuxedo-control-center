@@ -235,9 +235,30 @@ const deviceSettings: ITccSettings = {
 };
 
 const setup: DeviceSetup = {
-    getFixedProfiles: () => [mobile, workstationMaxPerformance, workstationQuietHighPerformance, gaming, quietGaming],
-    getCustomProfiles: () => [],
-    getConfig: () => deviceSettings,
+    getFixedProfiles: (devID) => {
+        if (
+            devID.nvidiaDGPUModelName !== undefined &&
+            gaming.nvidiaPowerCTRLProfile !== undefined &&
+            quietGaming.nvidiaPowerCTRLProfile !== undefined
+        ) {
+            if (devID.nvidiaDGPUModelName.includes('5070')) {
+                // Default power limit 65W
+                gaming.nvidiaPowerCTRLProfile.cTGPOffset = 50;
+                quietGaming.nvidiaPowerCTRLProfile.cTGPOffset = 0;
+            } else if (devID.nvidiaDGPUModelName.includes('5080')) {
+                // Assumed default power limit 80W
+                gaming.nvidiaPowerCTRLProfile.cTGPOffset = 70;
+                quietGaming.nvidiaPowerCTRLProfile.cTGPOffset = 0;
+            } else if (devID.nvidiaDGPUModelName.includes('5090')) {
+                // Assumed default power limit 95W
+                gaming.nvidiaPowerCTRLProfile.cTGPOffset = 55;
+                quietGaming.nvidiaPowerCTRLProfile.cTGPOffset = 0;
+            }
+        }
+        return [mobile, workstationMaxPerformance, workstationQuietHighPerformance, gaming, quietGaming];
+    },
+    getCustomProfiles: (devID) => [],
+    getConfig: (devID) => deviceSettings,
 };
 
 export default setup;

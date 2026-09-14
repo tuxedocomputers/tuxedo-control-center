@@ -20,10 +20,10 @@ import { DeviceID, TUXEDODevice } from '../DefaultProfiles';
 import { ITccProfile } from '../TccProfile';
 import { ITccSettings } from '../TccSettings';
 
-export class DeviceSetup {
-    public getFixedProfiles: (devID: DeviceID) => ITccProfile[];
-    public getCustomProfiles: (devID: DeviceID) => ITccProfile[];
-    public getConfig: (devID: DeviceID) => ITccSettings;
+export interface DeviceSetup {
+    getFixedProfiles: (devID: DeviceID) => ITccProfile[];
+    getCustomProfiles: (devID: DeviceID) => ITccProfile[];
+    getConfig: (devID: DeviceID) => ITccSettings;
 }
 export const deviceSetupMap: Map<TUXEDODevice, DeviceSetup> = new Map();
 
