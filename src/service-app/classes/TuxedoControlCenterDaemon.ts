@@ -119,6 +119,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         }
 
         this.deviceDefaults =  new DeviceSpecificDefaults(this.deviceID);
+        await this.deviceDefaults.initialize();
 
         this.displayWorker = new DisplayRefreshRateWorker(this);
         this.loadConfigsAndProfiles();
@@ -290,8 +291,8 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         // Fill exported profile lists (for GUI)
         const defaultProfilesFilled: ITccProfile[] = this.config
             .getDefaultProfiles(this.deviceID)
-            .map(this.deviceDefaults.fill, this);
-        let customProfilesFilled: ITccProfile[] = this.customProfiles.map(this.deviceDefaults.fill, this);
+            .map((prof) => this.deviceDefaults.fill(prof), this);
+        let customProfilesFilled: ITccProfile[] = this.customProfiles.map((prof) => this.deviceDefaults.fill(prof), this);
 
         const defaultValuesProfileFilled: ITccProfile = this.deviceDefaults.fill(
             JSON.parse(JSON.stringify(defaultCustomProfile)),

@@ -1,16 +1,23 @@
 import { ScalingDriver } from '../../common/classes/LogicalCpuController';
 import { CpuController } from '../../common/classes/CpuController';
 import { defaultCustomProfile, DeviceID, TUXEDODevice } from '../../common/models/DefaultProfiles';
-import { FrequencyConfig, generateProfileId, ITccProfile } from '../../common/models/TccProfile';
+import { CTgpOffsetConfig, FrequencyConfig, generateProfileId, ITccProfile } from '../../common/models/TccProfile';
 import { customFanPreset } from '../../common/models/TccFanTable';
 import { ODMProfileWorker } from './ODMProfileWorker';
 import { TDPInfo, TuxedoIOAPI } from '../../native-lib/TuxedoIOAPI';
+import { spawnCmdAsync } from '../../common/classes/Utils';
 
 export class DeviceSpecificDefaults {
     private deviceID: DeviceID;
 
+    private maximumCTGPOffset: number | undefined;
+
     public constructor(devID: DeviceID) {
         this.deviceID = devID;
+    }
+
+    public async initialize() {
+        this.maximumCTGPOffset = await this.getMaxCTGPOffset();
     }
 
     // todo: function too long, could be splitted with cpu, display, webcam, fan, odm subfunctions
@@ -196,10 +203,37 @@ export class DeviceSpecificDefaults {
             profile.nvidiaPowerCTRLProfile = { cTGPOffset: 0 };
         }
 
+        if (profile.nvidiaPowerCTRLProfile.cTGPOffset === CTgpOffsetConfig.MaxOffset) {
+            profile.nvidiaPowerCTRLProfile.cTGPOffset = this.maximumCTGPOffset;
+        }
+
         if (profile.nvidiaPowerCTRLProfile.cTGPOffset === undefined) {
             profile.nvidiaPowerCTRLProfile.cTGPOffset = 0;
         }
 
         return profile;
+    }
+
+    private async getMaxCTGPOffset(): Promise<number | undefined> {
+        let maxCTGPOffset: number | undefined = undefined;
+
+        try {
+            const defaultTGP = parseInt(
+                await spawnCmdAsync('nvidia-smi', ['--query-gpu=power.default_limit', '--format=noheader,nounits'], {}),
+            );
+            const maximumTGP = parseInt(
+                await spawnCmdAsync('nvidia-smi', ['--query-gpu=power.max_limit', '--format=noheader,nounits'], {}),
+            );
+            if (!isNaN(defaultTGP) && !isNaN(maximumTGP)) {
+                maxCTGPOffset = maximumTGP - defaultTGP;
+                if (maxCTGPOffset < 0) {
+                    maxCTGPOffset = 0;
+                }
+            }
+        } catch (err: unknown) {
+            // expected to fail and leave as is if not possible
+        }
+
+        return maxCTGPOffset;
     }
 }
