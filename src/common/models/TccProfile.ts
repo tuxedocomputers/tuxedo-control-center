@@ -129,7 +129,6 @@ profileImageMap.set(DefaultProfileIDs.Office, 'icon_profile_default.svg');
 profileImageMap.set(DefaultProfileIDs.HighPerformance, 'icon_profile_performance.svg');
 
 profileImageMap.set(DefaultProfileIDs.Mobile, 'icon_profile_energysaver.svg');
-profileImageMap.set(DefaultProfileIDs.WorkMaxPerformance, 'icon_profile_performance.svg');
-profileImageMap.set(DefaultProfileIDs.WorkQuietHighPerformance, 'icon_profile_quiet4.svg');
+profileImageMap.set(DefaultProfileIDs.QuietWorkstation, 'icon_profile_quiet4.svg');
+profileImageMap.set(DefaultProfileIDs.QuietGaming, 'icon_profile_default.svg');
 profileImageMap.set(DefaultProfileIDs.Gaming, 'icon_profile_performance.svg');
-profileImageMap.set(DefaultProfileIDs.QuietGaming, 'icon_profile_quiet3.svg');

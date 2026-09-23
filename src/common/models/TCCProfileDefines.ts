@@ -5,15 +5,17 @@ export enum LegacyDefaultProfileIDs {
 }
 
 export enum DefaultProfileIDs {
+    // Old device specific defaults
     MaxEnergySave = '__profile_max_energy_save__',
     Quiet = '__profile_silent__',
     Office = '__office__',
+    HighPerformance = '__high_performance__',
+    // Extended device specific defaults
+    Mobile = '__profile_mobile__',
+    QuietWorkstation = '__profile_quiet_workstation__',
     QuietGaming = '__profile_quiet_gaming__',
     Gaming = '__profile_gaming__',
-    WorkQuietHighPerformance = '__profile_quiet_high_performance_work__',
-    WorkMaxPerformance = '__profile_max_performance_work__',
-    Mobile = '__profile_mobile__',
-    HighPerformance = '__high_performance__',
+    MaxPerformance = '__profile_max_performance__',
 }
 
 export const defaultCustomProfileID = '__default_custom_profile__';

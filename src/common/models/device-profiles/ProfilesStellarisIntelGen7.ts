@@ -18,16 +18,16 @@
  */
 import { DefaultProfileIDs, LegacyDefaultProfileIDs } from '../TCCProfileDefines';
 import { customFanPreset } from '../TccFanTable';
-import { ITccProfile } from '../TccProfile';
+import { CTgpOffsetConfig, ITccProfile } from '../TccProfile';
 import { ITccSettings } from '../TccSettings';
 import { DeviceSetup } from './DeviceSetup';
 
 const mobile: ITccProfile = {
     id: DefaultProfileIDs.Mobile,
-    name: 'Mobile',
+    name: '',
     description: '',
     display: {
-        brightness: 100,
+        brightness: 30,
         useBrightness: false,
         refreshRate: 60,
         useRefRate: true,
@@ -61,48 +61,9 @@ const mobile: ITccProfile = {
     nvidiaPowerCTRLProfile: { cTGPOffset: 25 },
 };
 
-const workstationMaxPerformance: ITccProfile = {
-    id: DefaultProfileIDs.WorkMaxPerformance,
-    name: 'Workstation Max Performance',
-    description: '',
-    display: {
-        brightness: 100,
-        useBrightness: false,
-        refreshRate: 240,
-        useRefRate: true,
-        xResolution: -1,
-        yResolution: -1,
-        useResolution: false,
-    },
-    cpu: {
-        onlineCores: undefined,
-        useMaxPerfGov: false,
-        scalingMinFrequency: undefined,
-        scalingMaxFrequency: undefined,
-        governor: 'powersave', // unused: see CpuWorker.ts->applyCpuProfile(...)
-        energyPerformancePreference: 'balance_performance',
-        noTurbo: false,
-    },
-    webcam: {
-        status: true,
-        useStatus: true,
-    },
-    fan: {
-        useControl: true,
-        fanProfile: 'Silent',
-        minimumFanspeed: 0,
-        maximumFanspeed: 80,
-        offsetFanspeed: 0,
-        customFanCurve: customFanPreset,
-    },
-    odmProfile: { name: 'overboost' },
-    odmPowerLimits: { tdpValues: [120, 160, 420] },
-    nvidiaPowerCTRLProfile: { cTGPOffset: 75 },
-};
-
-const workstationQuietHighPerformance: ITccProfile = {
-    id: DefaultProfileIDs.WorkQuietHighPerformance,
-    name: 'Workstation Quiet High Performance',
+const quietWorkstation: ITccProfile = {
+    id: DefaultProfileIDs.QuietWorkstation,
+    name: '',
     description: '',
     display: {
         brightness: 100,
@@ -135,52 +96,13 @@ const workstationQuietHighPerformance: ITccProfile = {
         customFanCurve: customFanPreset,
     },
     odmProfile: { name: 'overboost' },
-    odmPowerLimits: { tdpValues: [80, 160, 420] },
-    nvidiaPowerCTRLProfile: { cTGPOffset: 75 },
-};
-
-const gaming: ITccProfile = {
-    id: DefaultProfileIDs.Gaming,
-    name: 'Gaming',
-    description: '',
-    display: {
-        brightness: 100,
-        useBrightness: false,
-        refreshRate: 240,
-        useRefRate: true,
-        xResolution: -1,
-        yResolution: -1,
-        useResolution: false,
-    },
-    cpu: {
-        onlineCores: undefined,
-        useMaxPerfGov: false,
-        scalingMinFrequency: undefined,
-        scalingMaxFrequency: undefined,
-        governor: 'powersave', // unused: see CpuWorker.ts->applyCpuProfile(...)
-        energyPerformancePreference: 'balance_performance',
-        noTurbo: false,
-    },
-    webcam: {
-        status: true,
-        useStatus: true,
-    },
-    fan: {
-        useControl: true,
-        fanProfile: 'Quiet',
-        minimumFanspeed: 0,
-        maximumFanspeed: 100,
-        offsetFanspeed: 0,
-        customFanCurve: customFanPreset,
-    },
-    odmProfile: { name: 'overboost' },
-    odmPowerLimits: { tdpValues: [55, 80, 420] },
-    nvidiaPowerCTRLProfile: { cTGPOffset: 50 },
+    odmPowerLimits: { tdpValues: [80, 120, 420] },
+    nvidiaPowerCTRLProfile: { cTGPOffset: 0 },
 };
 
 const quietGaming: ITccProfile = {
     id: DefaultProfileIDs.QuietGaming,
-    name: 'Quiet Gaming',
+    name: '',
     description: '',
     display: {
         brightness: 100,
@@ -208,19 +130,58 @@ const quietGaming: ITccProfile = {
         useControl: true,
         fanProfile: 'Quiet',
         minimumFanspeed: 0,
-        maximumFanspeed: 55,
+        maximumFanspeed: 45,
         offsetFanspeed: 0,
         customFanCurve: customFanPreset,
     },
     odmProfile: { name: 'overboost' },
-    odmPowerLimits: { tdpValues: [35, 45, 420] },
+    odmPowerLimits: { tdpValues: [30, 45, 420] },
     nvidiaPowerCTRLProfile: { cTGPOffset: 0 },
+};
+
+const maxPerformance: ITccProfile = {
+    id: DefaultProfileIDs.MaxPerformance,
+    name: '',
+    description: '',
+    display: {
+        brightness: 100,
+        useBrightness: false,
+        refreshRate: 240,
+        useRefRate: true,
+        xResolution: -1,
+        yResolution: -1,
+        useResolution: false,
+    },
+    cpu: {
+        onlineCores: undefined,
+        useMaxPerfGov: true,
+        scalingMinFrequency: undefined,
+        scalingMaxFrequency: undefined,
+        governor: 'powersave', // unused: see CpuWorker.ts->applyCpuProfile(...)
+        energyPerformancePreference: 'balance_performance',
+        noTurbo: false,
+    },
+    webcam: {
+        status: true,
+        useStatus: true,
+    },
+    fan: {
+        useControl: true,
+        fanProfile: 'Balanced',
+        minimumFanspeed: 0,
+        maximumFanspeed: 90,
+        offsetFanspeed: 0,
+        customFanCurve: customFanPreset,
+    },
+    odmProfile: { name: 'overboost' },
+    odmPowerLimits: { tdpValues: [120, 160, 420] },
+    nvidiaPowerCTRLProfile: { cTGPOffset: CTgpOffsetConfig.MaxOffset },
 };
 
 const deviceSettings: ITccSettings = {
     fahrenheit: false,
     stateMap: {
-        power_ac: workstationQuietHighPerformance.id,
+        power_ac: maxPerformance.id,
         power_bat: mobile.id,
     },
     shutdownTime: null,
@@ -238,24 +199,24 @@ const setup: DeviceSetup = {
     getFixedProfiles: (devID) => {
         if (
             devID.nvidiaDGPUModelName !== undefined &&
-            gaming.nvidiaPowerCTRLProfile !== undefined &&
+            quietWorkstation.nvidiaPowerCTRLProfile !== undefined &&
             quietGaming.nvidiaPowerCTRLProfile !== undefined
         ) {
             if (devID.nvidiaDGPUModelName.includes('5070')) {
                 // Default power limit 65W
-                gaming.nvidiaPowerCTRLProfile.cTGPOffset = 50;
-                quietGaming.nvidiaPowerCTRLProfile.cTGPOffset = 0;
+                quietWorkstation.nvidiaPowerCTRLProfile.cTGPOffset = 25;
+                quietGaming.nvidiaPowerCTRLProfile.cTGPOffset = 25;
             } else if (devID.nvidiaDGPUModelName.includes('5080')) {
                 // Assumed default power limit 80W
-                gaming.nvidiaPowerCTRLProfile.cTGPOffset = 70;
-                quietGaming.nvidiaPowerCTRLProfile.cTGPOffset = 0;
+                quietWorkstation.nvidiaPowerCTRLProfile.cTGPOffset = 10;
+                quietGaming.nvidiaPowerCTRLProfile.cTGPOffset = 10;
             } else if (devID.nvidiaDGPUModelName.includes('5090')) {
                 // Assumed default power limit 95W
-                gaming.nvidiaPowerCTRLProfile.cTGPOffset = 55;
+                quietWorkstation.nvidiaPowerCTRLProfile.cTGPOffset = 0;
                 quietGaming.nvidiaPowerCTRLProfile.cTGPOffset = 0;
             }
         }
-        return [mobile, workstationMaxPerformance, workstationQuietHighPerformance, gaming, quietGaming];
+        return [mobile, quietWorkstation, quietGaming, maxPerformance];
     },
     getCustomProfiles: (devID) => [],
     getConfig: (devID) => deviceSettings,
