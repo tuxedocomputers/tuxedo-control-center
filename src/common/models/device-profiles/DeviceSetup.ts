@@ -30,3 +30,6 @@ export const deviceSetupMap: Map<TUXEDODevice, DeviceSetup> = new Map();
 import profilesStellarisIntelGen7 from './ProfilesStellarisIntelGen7';
 
 deviceSetupMap.set(TUXEDODevice.STELLARIS16I07, profilesStellarisIntelGen7);
+deviceSetupMap.set(TUXEDODevice.STELLARIS16I08_IPS, profilesStellarisIntelGen7);
+deviceSetupMap.set(TUXEDODevice.STELLARIS16I08_MLED, profilesStellarisIntelGen7);
+deviceSetupMap.set(TUXEDODevice.STELLARIS16I08_OLED, profilesStellarisIntelGen7);
