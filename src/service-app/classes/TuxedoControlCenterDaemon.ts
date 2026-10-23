@@ -50,6 +50,7 @@ import { WebcamWorker } from './WebcamWorker';
 import { YCbCr420WorkaroundWorker } from './YCbCr420WorkaroundWorker';
 import { spawnCmdAsync } from '../../common/classes/Utils';
 import { DeviceSpecificDefaults } from './DeviceSpecificDefaults';
+import { deviceSetupMap } from '../../common/models/device-profiles/DeviceSetup';
 
 const tccPackage: any = require('../../package.json');
 
@@ -118,7 +119,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             // expected to fail and leave undefined if not available
         }
 
-        this.deviceDefaults =  new DeviceSpecificDefaults(this.deviceID);
+        this.deviceDefaults = new DeviceSpecificDefaults(this.deviceID);
         await this.deviceDefaults.initialize();
 
         this.displayWorker = new DisplayRefreshRateWorker(this);
@@ -292,7 +293,10 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         const defaultProfilesFilled: ITccProfile[] = this.config
             .getDefaultProfiles(this.deviceID)
             .map((prof) => this.deviceDefaults.fill(prof), this);
-        let customProfilesFilled: ITccProfile[] = this.customProfiles.map((prof) => this.deviceDefaults.fill(prof), this);
+        let customProfilesFilled: ITccProfile[] = this.customProfiles.map(
+            (prof) => this.deviceDefaults.fill(prof),
+            this,
+        );
 
         const defaultValuesProfileFilled: ITccProfile = this.deviceDefaults.fill(
             JSON.parse(JSON.stringify(defaultCustomProfile)),
@@ -313,11 +317,18 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 const profileByName: ITccProfile = defaultProfilesFilled
                     .concat(customProfilesFilled)
                     .find((p: ITccProfile): boolean => p.name === this.settings.stateMap[stateDescriptor]);
+                let devSetup = deviceSetupMap.get(this.deviceID.tuxDev);
                 if (profileByName !== undefined) {
                     console.log(
                         `TuxedoControlCenterDaemon: Missing state id assignment for '${stateId}' but found profile by name '${profileByName.name}'`,
                     );
                     this.settings.stateMap[stateDescriptor] = profileByName.id;
+                } else if (devSetup !== undefined) {
+                    const defaultSettingProfileId = devSetup.getConfig(this.deviceID).stateMap[stateDescriptor];
+                    console.log(
+                        `TuxedoControlCenterDaemon: Missing state id assignment for '${stateId}' but found default setting assignment '${defaultSettingProfileId}'`,
+                    );
+                    this.settings.stateMap[stateDescriptor] = defaultSettingProfileId;
                 } else {
                     // Otherwise default to default values profile
                     console.log(
