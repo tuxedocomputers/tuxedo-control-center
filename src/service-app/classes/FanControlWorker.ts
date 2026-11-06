@@ -168,7 +168,9 @@ export class FanControlWorker extends DaemonWorker {
     }
 
     public async onExit(): Promise<void> {
-        await this.fanApi.exit();
+        if (this.tccd.settings.fanControlEnabled) {
+            await this.fanApi.exit();
+        }
     }
 
     private async initializeFanControl(
