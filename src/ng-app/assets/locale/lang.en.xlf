@@ -1162,14 +1162,14 @@ Commercial register number - Part B of the commercial register - 27755
       </trans-unit>
       <trans-unit id="cGlobalSettingsCpuFrequencyDescription" datatype="html">
         <source>
-           On deactivate, CPU frequency control is 
+           On deactivate, CPU frequency control is
           <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>
           not
           <x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>
-           reset to default. Default settings need to be restored by hand or a system reboot. 
+           reset to default. Default settings need to be restored by hand or a system reboot.
         </source>
         <target state="new">
-          On deactivate, CPU frequency control is 
+          On deactivate, CPU frequency control is
           <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>
           not
           <x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt; "/>
@@ -1238,14 +1238,14 @@ Commercial register number - Part B of the commercial register - 27755
       </trans-unit>
       <trans-unit id="cGlobalSettingsKeyboardBacklightDescription" datatype="html">
         <source>
-           On deactivate, keyboard backlight settings are 
+           On deactivate, keyboard backlight settings are
           <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>
           not
           <x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>
-           reset to default. Default settings need to be restored by hand or a system reboot. 
+           reset to default. Default settings need to be restored by hand or a system reboot.
         </source>
         <target state="new">
-          On deactivate, keyboard backlight settings are 
+          On deactivate, keyboard backlight settings are
           <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>
           not
           <x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt; "/>
@@ -1330,15 +1330,15 @@ Commercial register number - Part B of the commercial register - 27755
       </trans-unit>
       <trans-unit id="cGlobalSettingsChromaSubsamplingYCbCr420WorkaroundLabel" datatype="html">
         <source>
-          Port 
+          Port
           <x id="INTERPOLATION" equiv-text="{{ port }}"/>
-           of Card 
+           of Card
           <x id="INTERPOLATION_1" equiv-text="{{ i }}"/>
         </source>
         <target state="new">
-            Port 
+            Port
           <x id="INTERPOLATION" equiv-text="{{port}}"/>
-           of Card 
+           of Card
           <x id="INTERPOLATION_1" equiv-text="{{i}}"/>
         </target>
         <context-group purpose="location">
@@ -1469,11 +1469,11 @@ Commercial register number - Part B of the commercial register - 27755
       </trans-unit>
       <trans-unit id="cShutdownTimerSetTime" datatype="html">
         <source>
-          Set shutdown time: 
+          Set shutdown time:
           <x id="INTERPOLATION" equiv-text="{{ appliedTime }}"/>
         </source>
         <target state="new">
-        Set shutdown time: 
+        Set shutdown time:
           <x id="INTERPOLATION" equiv-text="{{ appliedTime }}"/>
         </target>
         <context-group purpose="location">
@@ -1486,11 +1486,11 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">Show Passwords</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">72</context>
+          <context context-type="linenumber">83</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">81</context>
+          <context context-type="linenumber">92</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptButtonHidePassword" datatype="html">
@@ -1498,33 +1498,15 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">Hide Passwords</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">78</context>
+          <context context-type="linenumber">89</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="cryptfinishprocess" datatype="html">
-        <source>Crypt password changed successfully</source>
-        <target state="translated">Crypt password changed successfully</target>
+      <trans-unit id="cryptDialogSuccessDescription" datatype="html">
+        <source>Crypt password changed successfully.</source>
+        <target state="translated">Crypt password changed successfully.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">116</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="errornewpassword" datatype="html">
-        <source>Error: Could not change crypt password (wrong old crypt password?)</source>
-        <target state="translated">Error: Could not change crypt password (wrong old crypt password?)</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
-          <context context-type="linenumber">122</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="cryptinstallinformation" datatype="html">
-        <source> This will change the crypt password of all encrypted partitions at once. It only works if all encrypted partitions have the same password, which is the default on a WebFAI or Factory installation of your TUXEDO device. It will abort otherwise, leaving the current configuration untouched. </source>
-        <target state="new">This will change the crypt password of all encrypted partitions at once. It only works if all encrypted
-            partitions have the same password, which is the default on a WebFAI or Factory installation of your TUXEDO
-            device. It will abort otherwise, leaving the current configuration untouched.</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">28,32</context>
+          <context context-type="linenumber">181</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptPasswordPlaceholderCryptPassword" datatype="html">
@@ -1556,7 +1538,7 @@ Commercial register number - Part B of the commercial register - 27755
         <target state="translated">Save</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">85,89</context>
+          <context context-type="linenumber">83,87</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cryptPasswordNotMatch" datatype="html">
@@ -2685,6 +2667,14 @@ Commercial register number - Part B of the commercial register - 27755
         <source>Continue</source>
         <target state="translated">Continue</target>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">191</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/charging-settings/charging-settings.component.ts</context>
           <context context-type="linenumber">236</context>
         </context-group>
@@ -3283,21 +3273,21 @@ Commercial register number - Part B of the commercial register - 27755
       </trans-unit>
       <trans-unit id="primeSelectIGpuDescription" datatype="html">
         <source>
-           Exclusively uses the graphics processor integrated in the main processor. Suitable for power saving and low graphics performance requirements. 
+           Exclusively uses the graphics processor integrated in the main processor. Suitable for power saving and low graphics performance requirements.
           <x id="LINE_BREAK" ctype="lb" equiv-text="&lt;br /&gt;"/>
           <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>
           Please note:
           <x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/>
-           Monitors connected to the high-performance graphics processor do not work in this mode. 
+           Monitors connected to the high-performance graphics processor do not work in this mode.
         </source>
         <target state="new">
-           Exclusively uses the graphics processor integrated in the main processor. Suitable for power saving and low graphics performance requirements. 
+           Exclusively uses the graphics processor integrated in the main processor. Suitable for power saving and low graphics performance requirements.
           <x id="LINE_BREAK" ctype="lb" equiv-text="&lt;br&gt;
                 "/>
           <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>
           Please note:
           <x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt; "/>
-           Monitors connected to the high-performance graphics processor do not work in this mode. 
+           Monitors connected to the high-performance graphics processor do not work in this mode.
         </target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/prime-dialog/prime-dialog.component.html</context>
@@ -3558,21 +3548,21 @@ Commercial register number - Part B of the commercial register - 27755
       </trans-unit>
       <trans-unit id="cryptNoEncryption" datatype="html">
         <source>
-           It looks like you are not using disk encryption. Disk encryption can only be enabled during installation of your system. If you want to use it, you have to reinstall your TUXEDO using 
+           It looks like you are not using disk encryption. Disk encryption can only be enabled during installation of your system. If you want to use it, you have to reinstall your TUXEDO using
           <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>
           WebFAI
           <x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/>
-          . On the operating system selection screen choose an option ending in &quot;crypt&quot;. 
+          . On the operating system selection screen choose an option ending in &quot;crypt&quot;.
           <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>
           Reinstalling your PC will wipe all data and programs stored on it!
           <x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/>
         </source>
         <target state="new">
-           It looks like you are not using disk encryption. Disk encryption can only be enabled during installation of your system. If you want to use it, you have to reinstall your TUXEDO using 
+           It looks like you are not using disk encryption. Disk encryption can only be enabled during installation of your system. If you want to use it, you have to reinstall your TUXEDO using
           <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>
           WebFAI
           <x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/>
-          . On the operating system selection screen choose an option ending in &quot;crypt&quot;. 
+          . On the operating system selection screen choose an option ending in &quot;crypt&quot;.
           <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>
           Reinstalling your PC will wipe all data and programs stored on it!
           <x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/>
@@ -3837,14 +3827,6 @@ Commercial register number - Part B of the commercial register - 27755
           <context context-type="linenumber">86</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="cryptPasswordContainsSpecialCharacter" datatype="html">
-        <source> These characters are not allowed: &apos; &quot; ` \ </source>
-        <target state="new">These characters are not allowed: &apos; &quot; ` \</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
-          <context context-type="linenumber">79,83</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="cLightingKeyboardSettingsLabel" datatype="html">
         <source> Keyboard lighting </source>
         <target state="new"> Keyboard lighting </target>
@@ -3883,6 +3865,46 @@ Commercial register number - Part B of the commercial register - 27755
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/lighting-settings/lighting-settings.component.html</context>
           <context context-type="linenumber">142,145</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cryptLuksDrive" datatype="html">
+        <source>Drive</source>
+        <target state="new">Drive</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
+          <context context-type="linenumber">29,31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cryptPasswordNotASCII" datatype="html">
+        <source> Input can only be ASCII </source>
+        <target state="new"> Input can only be ASCII </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.html</context>
+          <context context-type="linenumber">78,82</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cryptDialogSuccessTitle" datatype="html">
+        <source>The changes have been applied</source>
+        <target state="new">The changes have been applied</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cryptDialogErrorTitle" datatype="html">
+        <source>An Error occured!</source>
+        <target state="new">An Error occured!</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">189</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="cryptDialogErrorDescription" datatype="html">
+        <source>Crypt password could not be changed.</source>
+        <target state="new">Crypt password could not be changed.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/ng-app/app/change-crypt-password/change-crypt-password.component.ts</context>
+          <context context-type="linenumber">190</context>
         </context-group>
       </trans-unit>
     </body>

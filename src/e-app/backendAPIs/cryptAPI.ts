@@ -17,38 +17,67 @@
  * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { spawn } from 'child_process';
 import type { IpcMainInvokeEvent } from 'electron';
 import { ipcMain } from 'electron';
 import { DriveController } from '../../common/classes/DriveController';
 import type { IDrive } from '../../common/models/IDrive';
-import { execCmd } from './utilsAPI';
 
-async function changeCryptPassword(newPassword: string, oldPassword: string, confirmPassword: string): Promise<string> {
-    let crypt_drives: IDrive[] = await DriveController.getDrives();
-    crypt_drives = crypt_drives.filter((x: IDrive): boolean => x.crypt);
-    // todo: rename variable
-    let oneliner: string = '';
-    for (const drive of crypt_drives) {
-        oneliner += `printf '%s\\n' '${oldPassword}' | /usr/sbin/cryptsetup open --type luks -q --test-passphrase ${drive.devPath} && `;
-    }
-    for (const drive of crypt_drives) {
-        oneliner += `printf '%s\\n' '${oldPassword}' '${newPassword}' '${confirmPassword}' | /usr/sbin/cryptsetup -q luksChangeKey --force-password ${drive.devPath} && `;
-    }
-    oneliner = oneliner.slice(0, -4); // remove the tailing " && "
-    return await execCmd(`pkexec /bin/sh -c "${oneliner}"`);
+async function changeCryptPassword(
+    oldPassword: string,
+    newPassword: string,
+    confirmPassword: string,
+    device: string,
+): Promise<number> {
+    // "/usr/sbin/" required for debian, because "which" returns nothing
+    // arch has cryptsetup in "/usr/bin/", but "/usr/sbin/" is a symlink for "/usr/bin/"
+    const proc = spawn(`pkexec /usr/sbin/cryptsetup -q luksChangeKey --force-password ${device}`, {
+        stdio: ['pipe'],
+        shell: true,
+    });
+
+    // \n is required, but this will not be added into the password
+    proc?.stdin.write(`${oldPassword}\n`);
+    proc?.stdin.write(`${newPassword}\n`);
+    proc?.stdin.write(`${confirmPassword}\n`);
+
+    return new Promise((resolve: (value: number | PromiseLike<number>) => void, reject: (reason?: any) => void) => {
+        proc?.on('close', (code: number) => {
+            if (code === 0) {
+                resolve(code);
+            } else {
+                reject(code);
+            }
+        });
+
+        proc?.on('error', (err: unknown) => {
+            console.log(`cryptAPI: changeCryptPassword failed => ${err}`);
+            reject(err);
+        });
+    });
+}
+
+async function getCryptDrives(): Promise<IDrive[]> {
+    const cryptDrives: IDrive[] = await DriveController.getDrives();
+    return cryptDrives.filter((drive: IDrive): boolean => drive.crypt);
 }
 
 ipcMain.handle(
     'change-crypt-password',
     async (
         _event: IpcMainInvokeEvent,
-        newPassword: string,
         oldPassword: string,
+        newPassword: string,
         confirmPassword: string,
-    ): Promise<string> => {
-        return changeCryptPassword(newPassword, oldPassword, confirmPassword);
+        drive: string,
+    ): Promise<number> => {
+        return changeCryptPassword(oldPassword, newPassword, confirmPassword, drive);
     },
 );
+
+ipcMain.handle('get-crypt-drives', async (_event: IpcMainInvokeEvent): Promise<IDrive[]> => {
+    return getCryptDrives();
+});
 
 ipcMain.handle('drive-controller-get-drives', (_event: IpcMainInvokeEvent): Promise<IDrive[]> => {
     try {

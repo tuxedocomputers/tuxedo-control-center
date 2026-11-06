@@ -99,8 +99,14 @@ contextBridge.exposeInMainWorld('ipc', {
     issueReboot: (): Promise<void> => ipcRenderer.invoke('issue-reboot'),
     showTccWindow: (): void => ipcRenderer.send('show-tcc-window'),
     triggerLanguageChange: (languageId: string): void => ipcRenderer.send('trigger-language-change', languageId),
-    changeCryptPassword: (newPassword: string, oldPassword: string, confirmPassword: string): Promise<void> =>
-        ipcRenderer.invoke('change-crypt-password', newPassword, oldPassword, confirmPassword),
+    changeCryptPassword: (
+        oldPassword: string,
+        newPassword: string,
+        confirmPassword: string,
+        drive: string,
+    ): Promise<void> => ipcRenderer.invoke('change-crypt-password', oldPassword, newPassword, confirmPassword, drive),
+    getCryptDrives: (): Promise<IDrive[]> => ipcRenderer.invoke('get-crypt-drives'),
+
     runSysteminfo: (ticketNumber: string): Promise<void> => ipcRenderer.invoke('run-systeminfos', ticketNumber),
     primeSelect: (selectedState: string): Promise<string> => ipcRenderer.invoke('prime-select', selectedState),
 });
