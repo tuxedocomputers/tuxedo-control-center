@@ -17,7 +17,7 @@
  * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { CTgpOffsetConfig } from '../../common/models/TccProfile';
+import { CTGPOffsetConfig } from '../../common/models/TccProfile';
 import { SysFsPropertyInteger } from '../../common/classes/SysFsProperties';
 import { execCommandSync } from '../../common/classes/Utils';
 import { DaemonListener } from './DaemonListener';
@@ -55,7 +55,7 @@ export class NVIDIAPowerCTRLListener extends DaemonListener {
                         ? this.tccd.activeProfile.nvidiaPowerCTRLProfile.cTGPOffset
                         : 0;
 
-                if (ctgpOffset === CTgpOffsetConfig.MaxOffset) {
+                if (ctgpOffset === CTGPOffsetConfig.MaxOffset) {
                     // TODO: Not needed when using filled profiles
                     const defaultPowerLimit: number = this.getDefaultPowerLimit();
                     const maxPowerLimit: number = this.getMaxPowerLimit();
@@ -145,7 +145,7 @@ export class NVIDIAPowerCTRLListener extends DaemonListener {
                 ? this.tccd.activeProfile.nvidiaPowerCTRLProfile.cTGPOffset
                 : 0;
 
-        if (ctgpOffset === CTgpOffsetConfig.MaxOffset) {
+        if (ctgpOffset === CTGPOffsetConfig.MaxOffset) {
             // TODO: Not needed when using filled profiles
             const defaultPowerLimit: number = this.getDefaultPowerLimit();
             const maxPowerLimit: number = this.getMaxPowerLimit();

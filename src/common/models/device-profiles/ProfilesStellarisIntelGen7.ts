@@ -18,7 +18,7 @@
  */
 import { DefaultProfileIDs, LegacyDefaultProfileIDs } from '../TCCProfileDefines';
 import { customFanPreset } from '../TccFanTable';
-import { CTgpOffsetConfig, ITccProfile } from '../TccProfile';
+import { CTGPOffsetConfig, ITccProfile } from '../TccProfile';
 import { ITccSettings } from '../TccSettings';
 import { DeviceSetup } from './DeviceSetup';
 
@@ -175,7 +175,7 @@ const maxPerformance: ITccProfile = {
     },
     odmProfile: { name: 'overboost' },
     odmPowerLimits: { tdpValues: [120, 160, 420] },
-    nvidiaPowerCTRLProfile: { cTGPOffset: CTgpOffsetConfig.MaxOffset },
+    nvidiaPowerCTRLProfile: { cTGPOffset: CTGPOffsetConfig.MaxOffset },
 };
 
 const deviceSettings: ITccSettings = {

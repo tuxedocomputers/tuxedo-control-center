@@ -1,7 +1,7 @@
 import { ScalingDriver } from '../../common/classes/LogicalCpuController';
 import { CpuController } from '../../common/classes/CpuController';
 import { defaultCustomProfile, DeviceID, TUXEDODevice } from '../../common/models/DefaultProfiles';
-import { CTgpOffsetConfig, FrequencyConfig, generateProfileId, ITccProfile } from '../../common/models/TccProfile';
+import { CTGPOffsetConfig, FrequencyConfig, generateProfileId, ITccProfile } from '../../common/models/TccProfile';
 import { customFanPreset } from '../../common/models/TccFanTable';
 import { ODMProfileWorker } from './ODMProfileWorker';
 import { TDPInfo, TuxedoIOAPI } from '../../native-lib/TuxedoIOAPI';
@@ -203,7 +203,7 @@ export class DeviceSpecificDefaults {
             profile.nvidiaPowerCTRLProfile = { cTGPOffset: 0 };
         }
 
-        if (profile.nvidiaPowerCTRLProfile.cTGPOffset === CTgpOffsetConfig.MaxOffset) {
+        if (profile.nvidiaPowerCTRLProfile.cTGPOffset === CTGPOffsetConfig.MaxOffset) {
             profile.nvidiaPowerCTRLProfile.cTGPOffset = this.maximumCTGPOffset;
         }
 

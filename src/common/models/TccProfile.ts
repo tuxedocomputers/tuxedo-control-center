@@ -105,10 +105,10 @@ export interface ITccODMPowerLimits {
 }
 
 interface ITccNVIDIAPowerCTRLProfile {
-    cTGPOffset?: number | CTgpOffsetConfig;
+    cTGPOffset?: number | CTGPOffsetConfig;
 }
 
-export enum CTgpOffsetConfig {
+export enum CTGPOffsetConfig {
     MaxOffset = -1,
 }
 
