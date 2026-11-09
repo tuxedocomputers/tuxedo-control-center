@@ -230,7 +230,7 @@ export class DeviceSpecificDefaults {
                     maxCTGPOffset = 0;
                 }
             }
-        } catch (err: unknown) {
+        } catch (_err: unknown) {
             // expected to fail and leave as is if not possible
         }
 
