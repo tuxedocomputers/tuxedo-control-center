@@ -154,7 +154,7 @@ const maxPerformance: ITccProfile = {
     },
     cpu: {
         onlineCores: undefined,
-        useMaxPerfGov: true,
+        useMaxPerfGov: false,
         scalingMinFrequency: undefined,
         scalingMaxFrequency: undefined,
         governor: 'powersave', // unused: see CpuWorker.ts->applyCpuProfile(...)
