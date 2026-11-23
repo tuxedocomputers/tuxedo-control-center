@@ -60,8 +60,8 @@ public:
         }
     }
 
-    bool WmiAvailable() {
-        return (io.IOAvailable() || activeInterface);
+    bool InterfaceAvailable() {
+        return activeInterface != nullptr;
     }
 
     bool GetModuleVersion(std::string &version) {

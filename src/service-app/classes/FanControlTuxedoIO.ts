@@ -126,7 +126,7 @@ export class FanControlTuxedoIO extends FanControlBaseClass {
     public async clearTempValues(): Promise<void> {}
 
     public async checkAvailable(): Promise<[boolean, boolean]> {
-        const wmiStatus: boolean = ioAPI.wmiAvailable();
+        const wmiStatus: boolean = ioAPI.interfaceAvailable();
         return [wmiStatus, wmiStatus];
     }
 

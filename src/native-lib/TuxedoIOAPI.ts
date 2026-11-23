@@ -31,7 +31,7 @@ interface ITuxedoIOAPI {
      * to open the device file
      * @returns True if it's available, false otherwise
      */
-    wmiAvailable(): boolean;
+    interfaceAvailable(): boolean;
 
     /**
      * Enable/disable manual mode set (needed on some devices)

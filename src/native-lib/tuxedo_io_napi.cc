@@ -66,11 +66,11 @@ static inline bool CheckMinVersionByStrings(std::string version, std::string min
     return true;
 }
 
-Boolean WmiAvailable(const CallbackInfo &info) {
+Boolean InterfaceAvailable(const CallbackInfo &info) {
 
     std::string modVersion, modAPIMinVersion;
 
-    bool availability = io.WmiAvailable();
+    bool availability = io.InterfaceAvailable();
 
     return Boolean::New(info.Env(), availability);
 }
@@ -264,7 +264,7 @@ Boolean SetTDPValues(const CallbackInfo &info) {
 Object Init(Env env, Object exports) {
     // General
     exports.Set(String::New(env, "getModuleInfo"), Function::New(env, GetModuleInfo));
-    exports.Set(String::New(env, "wmiAvailable"), Function::New(env, WmiAvailable));
+    exports.Set(String::New(env, "interfaceAvailable"), Function::New(env, InterfaceAvailable));
 
     exports.Set(String::New(env, "setEnableModeSet"), Function::New(env, SetEnableModeSet));
     exports.Set(String::New(env, "getOutputPorts"), Function::New(env, GetOutputPorts));

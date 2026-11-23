@@ -122,7 +122,7 @@ export class FanControlWorker extends DaemonWorker {
 
         const modInfo = new ModuleInfo();
 
-        if (TuxedoIOAPI.wmiAvailable()) {
+        if (TuxedoIOAPI.interfaceAvailable()) {
             const status = TuxedoIOAPI.getModuleInfo(modInfo);
 
             if (!status) {
