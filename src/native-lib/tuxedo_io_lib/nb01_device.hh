@@ -18,9 +18,9 @@
  */
 #pragma once
 
-class ClevoDevice : public DeviceInterface {
+class NB01Device : public DeviceInterface {
 public:
-    ClevoDevice(IO &io) : DeviceInterface(io) { }
+    NB01Device(IO &io) : DeviceInterface(io) { }
 
     virtual bool Identify(bool &identified) {
         int result;

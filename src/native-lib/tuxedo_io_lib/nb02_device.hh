@@ -18,9 +18,9 @@
  */
 #pragma once
 
-class UniwillDevice : public DeviceInterface {
+class NB02Device : public DeviceInterface {
 public:
-    UniwillDevice(IO &io) : DeviceInterface(io) { }
+    NB02Device(IO &io) : DeviceInterface(io) { }
 
     virtual bool Identify(bool &identified) {
         int result;

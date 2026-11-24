@@ -40,8 +40,8 @@ public:
     IO io = IO(TUXEDO_IO_DEVICE_FILE);
 
     TuxedoIOAPI() : DeviceInterface(io) {
-        devices.push_back(new ClevoDevice(io));
-        devices.push_back(new UniwillDevice(io));
+        devices.push_back(new NB01Device(io));
+        devices.push_back(new NB02Device(io));
         devices.push_back(new AsriCoreDevice(io));
 
         for (std::size_t i = 0; i < devices.size(); ++i) {
