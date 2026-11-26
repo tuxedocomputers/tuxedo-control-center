@@ -1,5 +1,21 @@
 # Changelog
 
+## [] - UNRELEASED
+### Added
+- Device specific profiles for Stellaris 16 Intel Gen7 and Gen8
+
+  This replaces the old default "non adjustable" profiles _Default_, _Cool and breezy_
+  and _Powersave extreme_ for these devices. If any of these were actively in use they will be assigned
+  the new default profiles for power supply and battery, _Max Performance_ and _Mobile_ respectively.
+
+### Changed
+- Change LUKS password functionality further reworked
+  - Parameter passing to command logic changed
+  - Special characters allowed again `!"#$%&'()*+,-./\`
+
+### Fixed
+- Tray autostart disable for certain distributions (such as Fedora with Gnome and Mint)
+
 ## [3.1.3] - 2026-11-03
 ### Added
 - Another DBUS path for keyboard backlight control seen on for example Fedora
