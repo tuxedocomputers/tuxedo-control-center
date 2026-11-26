@@ -24,7 +24,7 @@ import {
     DefaultProfileIDs,
     type IProfileTextMappings,
     LegacyDefaultProfileIDs,
-} from '../common/models/DefaultProfiles';
+} from '../common/models/TCCProfileDefines';
 
 /**
  * Loading of angular generated translation files. Workaround
@@ -132,6 +132,16 @@ export class NgTranslations {
 }
 
 export const profileIdToI18nId: Map<string, IProfileTextMappings> = new Map<string, IProfileTextMappings>()
+    .set(DefaultProfileIDs.Mobile, { name: 'profileNameMobile', description: 'profileDescMobile' })
+    .set(DefaultProfileIDs.QuietWorkstation, {
+        name: 'profileNameQuietWorkstation',
+        description: 'profileDescQuietWorkstation',
+    })
+    .set(DefaultProfileIDs.QuietGaming, { name: 'profileNameQuietGaming', description: 'profileDescQuietGaming' })
+    .set(DefaultProfileIDs.MaxPerformance, {
+        name: 'profileNameMaxPerformance',
+        description: 'profileDescMaxPerformance',
+    })
     .set(DefaultProfileIDs.MaxEnergySave, {
         name: 'profileNamePowersaveExtreme',
         description: 'profileDescPowersaveExtreme',

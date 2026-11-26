@@ -17,6 +17,7 @@
  * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { CTGPOffsetConfig } from '../../common/models/TccProfile';
 import { SysFsPropertyInteger } from '../../common/classes/SysFsProperties';
 import { execCommandSync } from '../../common/classes/Utils';
 import { DaemonListener } from './DaemonListener';
@@ -48,11 +49,23 @@ export class NVIDIAPowerCTRLListener extends DaemonListener {
 
         this.ctgpOffsetSysfsProp.setFSWatchListener(
             function (event: 'rename' | 'change', _filename: string): void {
-                const ctgpOffset: number =
+                let ctgpOffset: number =
                     this.tccd.activeProfile.nvidiaPowerCTRLProfile !== undefined &&
                     this.tccd.activeProfile.nvidiaPowerCTRLProfile.cTGPOffset !== undefined
                         ? this.tccd.activeProfile.nvidiaPowerCTRLProfile.cTGPOffset
                         : 0;
+
+                if (ctgpOffset === CTGPOffsetConfig.MaxOffset) {
+                    // TODO: Not needed when using filled profiles
+                    const defaultPowerLimit: number = this.getDefaultPowerLimit();
+                    const maxPowerLimit: number = this.getMaxPowerLimit();
+                    if (defaultPowerLimit && maxPowerLimit) {
+                        ctgpOffset = maxPowerLimit - defaultPowerLimit;
+                    } else {
+                        ctgpOffset = 0;
+                    }
+                }
+
                 if (event === 'change' && this.ctgpOffsetSysfsProp.readValueNT() !== ctgpOffset) {
                     this.ctgpOffsetSysfsProp.writeValue(ctgpOffset);
                 }
@@ -126,11 +139,22 @@ export class NVIDIAPowerCTRLListener extends DaemonListener {
     }
 
     private applyActiveProfile(): void {
-        const ctgpOffset: number =
+        let ctgpOffset: number =
             this.tccd?.activeProfile?.nvidiaPowerCTRLProfile !== undefined &&
             this.tccd?.activeProfile?.nvidiaPowerCTRLProfile?.cTGPOffset !== undefined
                 ? this.tccd.activeProfile.nvidiaPowerCTRLProfile.cTGPOffset
                 : 0;
+
+        if (ctgpOffset === CTGPOffsetConfig.MaxOffset) {
+            // TODO: Not needed when using filled profiles
+            const defaultPowerLimit: number = this.getDefaultPowerLimit();
+            const maxPowerLimit: number = this.getMaxPowerLimit();
+            if (defaultPowerLimit && maxPowerLimit) {
+                ctgpOffset = maxPowerLimit - defaultPowerLimit;
+            } else {
+                ctgpOffset = 0;
+            }
+        }
         this.ctgpOffsetSysfsProp.writeValue(ctgpOffset);
     }
 }

@@ -23,7 +23,7 @@ import * as fsa from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { app, globalShortcut, nativeTheme, powerSaveBlocker } from 'electron';
-import type { IProfileTextMappings } from '../../common/models/DefaultProfiles';
+import type { IProfileTextMappings } from '../../common/models/TCCProfileDefines';
 import type { TccProfile } from '../../common/models/TccProfile';
 import { NgTranslations, profileIdToI18nId } from '../NgTranslations';
 import { TccTray } from '../TccTray';

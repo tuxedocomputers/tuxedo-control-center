@@ -31,7 +31,7 @@ import {
     DefaultProfileIDs,
     type IProfileTextMappings,
     LegacyDefaultProfileIDs,
-} from '../../common/models/DefaultProfiles';
+} from '../../common/models/TCCProfileDefines';
 import type { ITccProfile } from '../../common/models/TccProfile';
 import type { BrightnessModeString } from '../../e-app/backendAPIs/brightnessAPI';
 import {
@@ -319,6 +319,26 @@ export class UtilsService {
     private defaultProfileInfos: Map<string, IProfileTextMappings> = new Map<string, IProfileTextMappings>();
 
     public fillDefaultProfileTexts(profile: ITccProfile): void {
+        this.defaultProfileInfos.set(DefaultProfileIDs.Mobile, {
+            name: $localize`:@@profileNameMobile:Mobile`,
+            description: $localize`:@@profileDescMobile:Very low Performance for powersaving office or battery use.`,
+        });
+
+        this.defaultProfileInfos.set(DefaultProfileIDs.QuietWorkstation, {
+            name: $localize`:@@profileNameQuietWorkstation:Quiet Workstation`,
+            description: $localize`:@@profileDescQuietWorkstation:High to very high performance at greatly decreased fan noise.`,
+        });
+
+        this.defaultProfileInfos.set(DefaultProfileIDs.QuietGaming, {
+            name: $localize`:@@profileNameQuietGaming:Quiet Gaming`,
+            description: $localize`:@@profileDescQuietGaming:High gaming performance at quiet fan acoustics. No headphones required.`,
+        });
+
+        this.defaultProfileInfos.set(DefaultProfileIDs.MaxPerformance, {
+            name: $localize`:@@profileNameMaxPerformance:Max Performance`,
+            description: $localize`:@@profileDescMaxPerformance:Highest performance at most efficient power limits and fan speed.`,
+        });
+
         this.defaultProfileInfos.set(DefaultProfileIDs.Quiet, {
             name: $localize`:@@profileNameQuiet:Quiet`,
             description: $localize`:@@profileDescQuiet:Low performance for light office tasks for very quiet fans and low power consumption.`,

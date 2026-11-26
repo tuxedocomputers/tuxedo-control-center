@@ -21,13 +21,11 @@ import { SIGTERM } from 'node:constants';
 import * as os from 'node:os';
 import { AvailabilityService } from '../../common/classes/availability.service';
 import { ConfigHandler } from '../../common/classes/ConfigHandler';
-import { CpuController } from '../../common/classes/CpuController';
 import { DMIController } from '../../common/classes/DMIController';
-import { ScalingDriver } from '../../common/classes/LogicalCpuController';
 import { TccPaths } from '../../common/classes/TccPaths';
-import { defaultCustomProfile, TUXEDODevice } from '../../common/models/DefaultProfiles';
-import { customFanPreset, type ITccFanProfile } from '../../common/models/TccFanTable';
-import { FrequencyConfig, generateProfileId, type ITccProfile } from '../../common/models/TccProfile';
+import { defaultCustomProfile, DeviceID, TUXEDODevice } from '../../common/models/DefaultProfiles';
+import { type ITccFanProfile } from '../../common/models/TccFanTable';
+import { type ITccProfile } from '../../common/models/TccProfile';
 import { type ITccSettings, ProfileStates } from '../../common/models/TccSettings';
 import type { WebcamPreset } from '../../common/models/TccWebcamSettings';
 import { ModuleInfo, type TDPInfo, TuxedoIOAPI } from '../../native-lib/TuxedoIOAPI';
@@ -50,6 +48,9 @@ import { TccDBusData } from './TccDBusInterface';
 import { TccDBusService } from './TccDBusService';
 import { WebcamWorker } from './WebcamWorker';
 import { YCbCr420WorkaroundWorker } from './YCbCr420WorkaroundWorker';
+import { spawnCmdAsync } from '../../common/classes/Utils';
+import { DeviceSpecificDefaults } from './DeviceSpecificDefaults';
+import { deviceSetupMap } from '../../common/models/device-profiles/DeviceSetup';
 
 const tccPackage: any = require('../../package.json');
 
@@ -68,6 +69,8 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
 
     public activeProfile: ITccProfile;
 
+    private deviceDefaults: DeviceSpecificDefaults;
+
     private workers: DaemonWorker[] = [];
     private listeners: (LightingListener | NVIDIAPowerCTRLListener)[] = [];
 
@@ -76,6 +79,9 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     private stateWorker: StateSwitcherWorker;
     private chargingWorker: ChargingWorker;
     private displayWorker: DisplayRefreshRateWorker;
+
+    public deviceID: DeviceID = new DeviceID();
+
     constructor() {
         super(TccPaths.PID_FILE);
         this.config = new ConfigHandler(
@@ -104,6 +110,18 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             async (err: unknown): Promise<void> => await this.catchError(err as Error),
         );
 
+        // Identify device
+        this.deviceID.tuxDev = this.identifyDevice();
+        try {
+            this.deviceID.nvidiaDGPUModelName = await spawnCmdAsync('nvidia-smi', ['--query-gpu=gpu_name'], {});
+            this.deviceID.nvidiaDGPUModelName = this.deviceID.nvidiaDGPUModelName.trim();
+        } catch (err: unknown) {
+            // expected to fail and leave undefined if not available
+        }
+
+        this.deviceDefaults = new DeviceSpecificDefaults(this.deviceID);
+        await this.deviceDefaults.initialize();
+
         this.displayWorker = new DisplayRefreshRateWorker(this);
         this.loadConfigsAndProfiles();
         await this.setupSignalHandling();
@@ -116,7 +134,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         this.workers.push(new DisplayBacklightWorker(this));
         this.workers.push(new CpuWorker(this));
         this.workers.push(new WebcamWorker(this));
-        this.workers.push(new FanControlWorker(this, this.identifyDevice()));
+        this.workers.push(new FanControlWorker(this, this.deviceID.tuxDev));
         this.workers.push(new YCbCr420WorkaroundWorker(this));
         this.workers.push(new GpuInfoWorker(this, new AvailabilityService()));
         this.workers.push(new CpuPowerWorker(this));
@@ -265,20 +283,22 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     }
 
     public loadConfigsAndProfiles(): void {
-        const dev: TUXEDODevice = this.identifyDevice();
-        this.dbusData.device = JSON.stringify(dev);
-        const aq: boolean = this.deviceHasAquaris(dev);
+        this.dbusData.device = JSON.stringify(this.deviceID.tuxDev);
+        const aq: boolean = this.deviceHasAquaris(this.deviceID.tuxDev);
         this.dbusData.deviceHasAquaris = aq;
         this.dbusData.isUnsupportedConfigurableTGPDevice = this.getIsUnsupportedConfigurableTGPDevice();
-        this.readOrCreateConfigurationFiles(dev);
+        this.readOrCreateConfigurationFiles(this.deviceID);
 
         // Fill exported profile lists (for GUI)
         const defaultProfilesFilled: ITccProfile[] = this.config
-            .getDefaultProfiles(dev)
-            .map(this.fillDeviceSpecificDefaults, this);
-        let customProfilesFilled: ITccProfile[] = this.customProfiles.map(this.fillDeviceSpecificDefaults, this);
+            .getDefaultProfiles(this.deviceID)
+            .map((prof) => this.deviceDefaults.fill(prof), this);
+        let customProfilesFilled: ITccProfile[] = this.customProfiles.map(
+            (prof) => this.deviceDefaults.fill(prof),
+            this,
+        );
 
-        const defaultValuesProfileFilled: ITccProfile = this.fillDeviceSpecificDefaults(
+        const defaultValuesProfileFilled: ITccProfile = this.deviceDefaults.fill(
             JSON.parse(JSON.stringify(defaultCustomProfile)),
         );
 
@@ -297,11 +317,18 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 const profileByName: ITccProfile = defaultProfilesFilled
                     .concat(customProfilesFilled)
                     .find((p: ITccProfile): boolean => p.name === this.settings.stateMap[stateDescriptor]);
+                let devSetup = deviceSetupMap.get(this.deviceID.tuxDev);
                 if (profileByName !== undefined) {
                     console.log(
                         `TuxedoControlCenterDaemon: Missing state id assignment for '${stateId}' but found profile by name '${profileByName.name}'`,
                     );
                     this.settings.stateMap[stateDescriptor] = profileByName.id;
+                } else if (devSetup !== undefined) {
+                    const defaultSettingProfileId = devSetup.getConfig(this.deviceID).stateMap[stateDescriptor];
+                    console.log(
+                        `TuxedoControlCenterDaemon: Missing state id assignment for '${stateId}' but found default setting assignment '${defaultSettingProfileId}'`,
+                    );
+                    this.settings.stateMap[stateDescriptor] = defaultSettingProfileId;
                 } else {
                     // Otherwise default to default values profile
                     console.log(
@@ -417,7 +444,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         return missingSetting;
     }
 
-    private readOrCreateConfigurationFiles(device: TUXEDODevice): void {
+    private readOrCreateConfigurationFiles(devID: DeviceID): void {
         try {
             this.settings = this.config.readSettings();
             let missingSetting: boolean = false;
@@ -426,38 +453,38 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             // TODO purge settings no longer in ITccSettings
             if (this.settings.stateMap === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing statemap');
-                this.settings.stateMap = this.config.getDefaultSettings(device).stateMap;
+                this.settings.stateMap = this.config.getDefaultSettings(devID).stateMap;
                 missingSetting = true;
             }
             if (this.settings.cpuSettingsEnabled === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing cpuSettingsEnabled setting');
-                this.settings.cpuSettingsEnabled = this.config.getDefaultSettings(device).cpuSettingsEnabled;
+                this.settings.cpuSettingsEnabled = this.config.getDefaultSettings(devID).cpuSettingsEnabled;
                 missingSetting = true;
             }
             if (this.settings.fanControlEnabled === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing fanControlEnabled setting');
-                this.settings.fanControlEnabled = this.config.getDefaultSettings(device).fanControlEnabled;
+                this.settings.fanControlEnabled = this.config.getDefaultSettings(devID).fanControlEnabled;
                 missingSetting = true;
             }
             if (this.settings.keyboardBacklightControlEnabled === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing keyboardBacklightControlEnabled setting');
                 this.settings.keyboardBacklightControlEnabled =
-                    this.config.getDefaultSettings(device).keyboardBacklightControlEnabled;
+                    this.config.getDefaultSettings(devID).keyboardBacklightControlEnabled;
                 missingSetting = true;
             }
             if (this.settings.ycbcr420Workaround === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing ycbcr420Workaround setting');
-                this.settings.ycbcr420Workaround = this.config.getDefaultSettings(device).ycbcr420Workaround;
+                this.settings.ycbcr420Workaround = this.config.getDefaultSettings(devID).ycbcr420Workaround;
                 missingSetting = true;
             }
             if (this.settings.chargingProfile === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing chargingProfile setting');
-                this.settings.chargingProfile = this.config.getDefaultSettings(device).chargingProfile;
+                this.settings.chargingProfile = this.config.getDefaultSettings(devID).chargingProfile;
                 missingSetting = true;
             }
             if (this.settings.chargingPriority === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing chargingPriority setting');
-                this.settings.chargingPriority = this.config.getDefaultSettings(device).chargingPriority;
+                this.settings.chargingPriority = this.config.getDefaultSettings(devID).chargingPriority;
                 missingSetting = true;
             }
             if (this.settings.keyboardBacklightStates !== undefined && this.settings.keyboardStates === undefined) {
@@ -467,12 +494,12 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             }
             if (this.settings.keyboardStates === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing keyboardStates setting');
-                this.settings.keyboardStates = this.config.getDefaultSettings(device).keyboardStates;
+                this.settings.keyboardStates = this.config.getDefaultSettings(devID).keyboardStates;
                 missingSetting = true;
             }
             if (this.settings.lightbarStates === undefined) {
                 this.logLine('TuxedoControlCenterDaemon: Missing lightbarStates setting');
-                this.settings.lightbarStates = this.config.getDefaultSettings(device).lightbarStates;
+                this.settings.lightbarStates = this.config.getDefaultSettings(devID).lightbarStates;
                 missingSetting = true;
             }
             missingSetting = this.syncOutputPortsSetting();
@@ -484,7 +511,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             // No settings available, create default settings
             try {
                 if (this.settings === undefined) {
-                    this.settings = this.config.getDefaultSettings(device);
+                    this.settings = this.config.getDefaultSettings(devID);
                     this.syncOutputPortsSetting();
                 }
                 this.config.writeSettings(this.settings);
@@ -499,9 +526,9 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         }
 
         try {
-            this.customProfiles = this.config.readProfiles(device);
+            this.customProfiles = this.config.readProfiles(devID);
         } catch (_err: unknown) {
-            this.customProfiles = this.config.getDefaultCustomProfiles(device);
+            this.customProfiles = this.config.getDefaultCustomProfiles(devID);
             try {
                 this.config.writeProfiles(this.customProfiles);
                 this.logLine(`TuxedoControlCenterDaemon: Wrote default profiles: ${this.config.pathProfiles}`);
@@ -664,14 +691,11 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     }
 
     private getDefaultProfile(): ITccProfile {
-        // TODO, good reason why this is called all over again? just buffer variable, it doesn't change?
-        const dev: TUXEDODevice = this.identifyDevice();
-        return this.config.getDefaultProfiles(dev)[0];
+        return this.config.getDefaultProfiles(this.deviceID)[0];
     }
 
     private getAllProfiles(): ITccProfile[] {
-        const dev: TUXEDODevice = this.identifyDevice();
-        return this.config.getDefaultProfiles(dev).concat(this.customProfiles);
+        return this.config.getDefaultProfiles(this.deviceID).concat(this.customProfiles);
     }
 
     public getCurrentProfile(): ITccProfile {
@@ -740,193 +764,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     }
 
     public updateDBusActiveProfileData(): void {
-        this.dbusData.activeProfileJSON = JSON.stringify(this.fillDeviceSpecificDefaults(this.getCurrentProfile()));
-    }
-
-    // todo: function too long, could be splitted with cpu, display, webcam, fan, odm subfunctions
-    private fillDeviceSpecificDefaults(inputProfile: ITccProfile): ITccProfile {
-        const profile: ITccProfile = JSON.parse(JSON.stringify(inputProfile));
-        const dev: TUXEDODevice = this.identifyDevice();
-
-        if (profile.id === undefined) {
-            profile.id = generateProfileId();
-            console.log(
-                `TuxedoControlCenterDaemon: fillDeviceSpecificDefaults: Generated id (${profile.id}) for ${profile.name}`,
-            );
-        }
-
-        if (profile.description === 'undefined') {
-            profile.description = '';
-        }
-
-        const cpu: CpuController = new CpuController('/sys/devices/system/cpu');
-        if (profile.cpu.onlineCores === undefined) {
-            profile.cpu.onlineCores = cpu.cores?.length;
-        }
-
-        if (profile.cpu.useMaxPerfGov === undefined) {
-            profile.cpu.useMaxPerfGov = false;
-        }
-
-        // Min and max range considering all cores
-        // Takes into consideration that different cores can have different ranges
-        let cpuInfoMinFreq = cpu.cores[0].cpuinfoMinFreq.readValueNT();
-        let cpuInfoMaxFreq = cpu.cores[0].cpuinfoMaxFreq.readValueNT();
-
-        for (const core of cpu.cores) {
-            const coreMinFreq = core.cpuinfoMinFreq.readValueNT();
-            const coreMaxFreq = core.cpuinfoMaxFreq.readValueNT();
-            if (coreMinFreq !== undefined && coreMinFreq < cpuInfoMinFreq) {
-                cpuInfoMinFreq = coreMinFreq;
-            }
-            if (coreMaxFreq !== undefined && coreMaxFreq > cpuInfoMaxFreq) {
-                cpuInfoMaxFreq = coreMaxFreq;
-            }
-        }
-
-        const minFreq = cpuInfoMinFreq;
-
-        if (profile.cpu.scalingMinFrequency === undefined || profile.cpu.scalingMinFrequency < minFreq) {
-            profile.cpu.scalingMinFrequency = minFreq;
-        }
-
-        const scalingAvailableFrequencies = cpu.cores[0].scalingAvailableFrequencies.readValueNT();
-        const scalingdriver = cpu.cores[0].scalingDriver.readValueNT();
-        let maxFreq = scalingAvailableFrequencies !== undefined ? scalingAvailableFrequencies[0] : cpuInfoMaxFreq;
-
-        if (scalingdriver === ScalingDriver.intel_pstate && dev === TUXEDODevice.GEMINI17I04) {
-            // Workaround for not being able to activate turbo boost for profile generation
-            maxFreq = 5800000;
-        }
-        const boost = cpu.boost.readValueNT();
-        if (boost !== undefined && scalingdriver === ScalingDriver.acpi_cpufreq) {
-            maxFreq += 1000000;
-        }
-
-        let reducedAvailableFreq: number;
-        if (scalingdriver === ScalingDriver.acpi_cpufreq) {
-            // Boost dependent reduced freq only for acpi_cpufreq
-            reducedAvailableFreq = boost === undefined ? cpu.cores[0].getReducedAvailableFreqNT() : cpuInfoMaxFreq;
-        } else {
-            reducedAvailableFreq = cpu.cores[0].getReducedAvailableFreqNT();
-        }
-
-        // Handle defaults
-        if (profile.cpu.scalingMaxFrequency === undefined) {
-            profile.cpu.scalingMaxFrequency = maxFreq;
-        } else if (profile.cpu.scalingMaxFrequency === FrequencyConfig.ReducedFrequency) {
-            profile.cpu.scalingMaxFrequency = reducedAvailableFreq;
-        }
-        // Enforce boundaries
-        if (profile.cpu.scalingMaxFrequency < profile.cpu.scalingMinFrequency) {
-            profile.cpu.scalingMaxFrequency = profile.cpu.scalingMinFrequency;
-        } else if (profile.cpu.scalingMaxFrequency > maxFreq) {
-            profile.cpu.scalingMaxFrequency = maxFreq;
-        }
-
-        if (profile.cpu.governor === undefined) {
-            profile.cpu.governor = defaultCustomProfile.cpu.governor;
-        }
-
-        if (profile.cpu.energyPerformancePreference === undefined) {
-            profile.cpu.energyPerformancePreference = defaultCustomProfile.cpu.energyPerformancePreference;
-        }
-
-        if (profile.cpu.noTurbo === undefined) {
-            profile.cpu.noTurbo = defaultCustomProfile.cpu.noTurbo;
-        }
-
-        if (profile.display.useRefRate === undefined) {
-            profile.display.useRefRate = false;
-        }
-        if (profile.display.useResolution === undefined) {
-            profile.display.useResolution = false;
-        }
-
-        if (profile.display.refreshRate === undefined) {
-            profile.display.refreshRate = -1;
-        }
-        if (profile.display.xResolution === undefined) {
-            profile.display.xResolution = -1;
-        }
-        if (profile.display.yResolution === undefined) {
-            profile.display.yResolution = -1;
-        }
-
-        if (profile.webcam === undefined) {
-            profile.webcam = {
-                useStatus: false,
-                status: true,
-            };
-        }
-
-        if (profile.webcam.useStatus === undefined) {
-            profile.webcam.useStatus = false;
-        }
-
-        if (profile.webcam.status === undefined) {
-            profile.webcam.status = true;
-        }
-
-        if (profile.fan === undefined) {
-            profile.fan = {
-                useControl: true,
-                fanProfile: 'Balanced',
-                minimumFanspeed: 0,
-                maximumFanspeed: 100,
-                offsetFanspeed: 0,
-                customFanCurve: customFanPreset,
-            };
-        } else {
-            profile.fan.useControl = true;
-            if (profile.fan.minimumFanspeed === undefined) {
-                profile.fan.minimumFanspeed = 0;
-            }
-            if (profile.fan.maximumFanspeed === undefined) {
-                profile.fan.maximumFanspeed = 100;
-            }
-            if (profile.fan.offsetFanspeed === undefined) {
-                profile.fan.offsetFanspeed = 0;
-            }
-            if (profile.fan.customFanCurve === undefined) {
-                profile.fan.customFanCurve = customFanPreset;
-            }
-        }
-
-        const defaultODMProfileName: string = ODMProfileWorker.getDefaultODMPerformanceProfile(dev);
-        const availableODMProfiles: string[] = ODMProfileWorker.getAvailableODMPerformanceProfiles(dev);
-        if (profile.odmProfile === undefined || !availableODMProfiles.includes(profile.odmProfile.name)) {
-            profile.odmProfile = {
-                name: defaultODMProfileName,
-            };
-        }
-
-        if (profile.odmProfile.name === undefined) {
-            profile.odmProfile.name = defaultODMProfileName;
-        }
-
-        const tdpInfo: TDPInfo[] = [];
-        TuxedoIOAPI.getTDPInfo(tdpInfo);
-        if (profile.odmPowerLimits === undefined || profile.odmPowerLimits.tdpValues === undefined) {
-            profile.odmPowerLimits = { tdpValues: [] };
-        }
-
-        const nrMissingValues: number = tdpInfo?.length - profile.odmPowerLimits.tdpValues?.length;
-        if (nrMissingValues > 0) {
-            profile.odmPowerLimits.tdpValues = profile.odmPowerLimits.tdpValues.concat(
-                tdpInfo.slice(-nrMissingValues).map((e: TDPInfo): number => e.max),
-            );
-        }
-
-        if (profile.nvidiaPowerCTRLProfile === undefined) {
-            profile.nvidiaPowerCTRLProfile = { cTGPOffset: 0 };
-        }
-
-        if (profile.nvidiaPowerCTRLProfile.cTGPOffset === undefined) {
-            profile.nvidiaPowerCTRLProfile.cTGPOffset = 0;
-        }
-
-        return profile;
+        this.dbusData.activeProfileJSON = JSON.stringify(this.deviceDefaults.fill(this.getCurrentProfile()));
     }
 
     /**
