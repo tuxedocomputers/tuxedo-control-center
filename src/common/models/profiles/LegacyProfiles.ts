@@ -17,7 +17,7 @@
  * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { LegacyDefaultProfileIDs } from '../DefaultProfiles';
+import { LegacyDefaultProfileIDs } from '../TCCProfileDefines';
 import { customFanPreset } from '../TccFanTable';
 import { FrequencyConfig, type ITccProfile } from '../TccProfile';
 

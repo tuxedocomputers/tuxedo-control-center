@@ -33,7 +33,7 @@ export class PrimeWorker extends DaemonWorker {
 
     constructor(tccd: TuxedoControlCenterDaemon) {
         super(10000, 'PrimeWorker', tccd);
-        this.tuxedoDevice = this.tccd.identifyDevice();
+        this.tuxedoDevice = this.tccd.deviceID.tuxDev;
     }
 
     public async onStart(): Promise<void> {

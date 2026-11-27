@@ -23,7 +23,7 @@ import * as fsa from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { app, globalShortcut, nativeTheme, powerSaveBlocker } from 'electron';
-import type { IProfileTextMappings } from '../../common/models/DefaultProfiles';
+import type { IProfileTextMappings } from '../../common/models/TCCProfileDefines';
 import type { TccProfile } from '../../common/models/TccProfile';
 import { NgTranslations, profileIdToI18nId } from '../NgTranslations';
 import { TccTray } from '../TccTray';
@@ -52,6 +52,7 @@ const tccStandardConfigFile: string = path.join(tccConfigDir, 'user.conf');
 // Tweak to get correct dirname for resource files outside app.asar
 const appPath: string = __dirname.replace('app.asar/', '');
 const autostartLocation: string = path.join(os.homedir(), '.config/autostart');
+const autostartGlobalLocation: string = '/etc/xdg/autostart';
 const autostartDesktopFilename = 'tuxedo-control-center-tray.desktop';
 export const translation = new NgTranslations();
 const applicationLock: boolean = app.requestSingleInstanceLock();
@@ -285,8 +286,13 @@ function enableAutostartTray(): boolean {
 
 function disableAutostartTray(): boolean {
     try {
+        let trayDesktopContent = fs
+            .readFileSync(path.join(autostartGlobalLocation, autostartDesktopFilename))
+            .toString()
+            .trim();
+        trayDesktopContent += '\nHidden=true\n';
         fs.mkdirSync(autostartLocation, { recursive: true });
-        fs.writeFileSync(path.join(autostartLocation, autostartDesktopFilename), '');
+        fs.writeFileSync(path.join(autostartLocation, autostartDesktopFilename), trayDesktopContent);
         return true;
     } catch (err: unknown) {
         console.error(`initMain: create autostart .desktop file failed => ${err}`);
@@ -304,8 +310,8 @@ function isAutostartTrayActive(): boolean {
 }
 
 /**
- * Old autostart solution was a real .desktop-file, new one is a dummy (empty) file
- * disabling the default in `/etc/xdg/autostart`
+ * Old autostart solution was a single desktop file in `~/.config/autostart`, new one is a
+ * "hidden" file disabling the default in `/etc/xdg/autostart/`
  *
  * Old autostart state needs to be migrated to new impl to not interfere with new impl
  */
@@ -326,7 +332,7 @@ async function migrateOldAutostartState(): Promise<void> {
             // If exists, assume autostart was previously enabled => remove .desktop file
             enableAutostartTray();
         } else {
-            // If doesn't exist, assume autostart was previously disabled => create empty desktop file
+            // If doesn't exist, assume autostart was previously disabled => create inactive .desktop file
             disableAutostartTray();
         }
 

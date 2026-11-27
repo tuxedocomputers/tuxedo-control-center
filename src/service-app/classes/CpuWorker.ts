@@ -42,7 +42,7 @@ export class CpuWorker extends DaemonWorker {
         super(10000, 'CpuWorker', tccd);
         this.cpuCtrl = new CpuController(this.basePath);
 
-        this.device = this.tccd.identifyDevice();
+        this.device = this.tccd.deviceID.tuxDev;
         if ([TUXEDODevice.SIRIUS1602, TUXEDODevice.STELLSL15A06].includes(this.device)) {
             this.noEPPWriteQuirk = true;
         } else {

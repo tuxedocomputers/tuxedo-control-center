@@ -58,7 +58,13 @@ interface IPC extends EventEmitter {
     issueReboot: () => Promise<void>;
     showTccWindow: () => Promise<void>;
     triggerLanguageChange: (languageId: string) => void;
-    changeCryptPassword: (newPassword: string, oldPassword: string, confirmPassword: string) => Promise<string>;
+    changeCryptPassword: (
+        newPassword: string,
+        oldPassword: string,
+        confirmPassword: string,
+        drive: string,
+    ) => Promise<number>;
+    getCryptDrives: () => Promise<IDrive[]>;
     runSysteminfo: (ticketNumber: string) => Promise<void>;
     onUpdateSystemInfosLabel: (callback: (event: IpcRendererEvent, text: string) => void) => void;
     primeSelect: (selectedState: string) => Promise<string>;
