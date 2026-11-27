@@ -1,6 +1,6 @@
 # Changelog
 
-## [] - UNRELEASED
+## [3.1.4] - 2026-11-27
 ### Added
 - Device specific profiles for Stellaris 16 Intel Gen7 and Gen8
 
