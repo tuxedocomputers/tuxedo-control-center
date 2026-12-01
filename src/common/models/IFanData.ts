@@ -37,9 +37,11 @@ class dbusVariant<T> {
  */
 export class FanData {
     public speed: TimeData;
+    public speedRPM: TimeData;
     public temp: TimeData;
-    constructor(timestamp = -1, speed = -1, temp = -1) {
+    constructor(timestamp = -1, speed = -1, speedRPM = -1, temp = -1) {
         this.speed = new TimeData(timestamp, speed);
+        this.speedRPM = new TimeData(timestamp, speedRPM);
         this.temp = new TimeData(timestamp, temp);
     }
 }

@@ -50,6 +50,7 @@ export class FanControlWorker extends DaemonWorker {
         fans: {
             temp: { timestamp: number; temp: number };
             speed: { timestamp: number; speed: number };
+            speedRPM: { timestamp: number; speed: number };
         }[];
     } = {
         fans: Array.from(
@@ -57,12 +58,17 @@ export class FanControlWorker extends DaemonWorker {
             (): {
                 temp: { timestamp: number; temp: number };
                 speed: { timestamp: number; speed: number };
+                speedRPM: { timestamp: number; speed: number };
             } => ({
                 temp: {
                     timestamp: -1,
                     temp: -1,
                 },
                 speed: {
+                    timestamp: -1,
+                    speed: -1,
+                },
+                speedRPM: {
                     timestamp: -1,
                     speed: -1,
                 },
@@ -380,16 +386,19 @@ export class FanControlWorker extends DaemonWorker {
         const cpu = new FanData(
             this.dbusData.fans[0].temp.timestamp,
             this.dbusData.fans[0].speed.speed,
+            this.dbusData.fans[0].speedRPM.speed,
             this.dbusData.fans[0].temp.temp,
         );
         const gpu1 = new FanData(
             this.dbusData.fans[1].temp.timestamp,
             this.dbusData.fans[1].speed.speed,
+            this.dbusData.fans[1].speedRPM.speed,
             this.dbusData.fans[1].temp.temp,
         );
         const gpu2 = new FanData(
             this.dbusData.fans[2].temp.timestamp,
             this.dbusData.fans[2].speed.speed,
+            this.dbusData.fans[2].speedRPM.speed,
             this.dbusData.fans[2].temp.temp,
         );
         const fanData: { cpu: FanData; gpu1: FanData; gpu2: FanData } = {
