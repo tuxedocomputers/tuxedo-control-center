@@ -163,18 +163,19 @@ public:
     }
 
     virtual bool GetFanSpeedPercent(const int fanNr, int &fanSpeedPercent) {
-        uint16_t fanSpeedRpm = 0;
+        return false;
+    }
+
+    virtual bool GetFanSpeedRPM(const int fanNr, int &fanSpeedRPM) {
+        uint16_t fanSpeedRpmRead = 0;
 
         if (!libInitSuccess) {
             return false;
         }
 
         if (fanNr == 0) {
-            if (lib.AsrLibGetFanSpeed(fanNameSpeed.data(), &fanSpeedRpm, ASR_USAGE_CUSTOMER)) {
-                fanSpeedPercent = round(fanSpeedRpm * 100 / 4000);
-                if (fanSpeedPercent > 100) {
-                    fanSpeedPercent = 100;
-                }
+            if (lib.AsrLibGetFanSpeed(fanNameSpeed.data(), &fanSpeedRpmRead, ASR_USAGE_CUSTOMER)) {
+                fanSpeedRPM = fanSpeedRpmRead;
                 return true;
             } else {
                 DisplayError(lib.AsrLibDllGetLastError());

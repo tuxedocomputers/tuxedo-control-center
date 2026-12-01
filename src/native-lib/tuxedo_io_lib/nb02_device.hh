@@ -109,6 +109,11 @@ public:
         return result;
     }
 
+    virtual bool GetFanSpeedRPM(const int fanNr, int &fanSpeedRPM) {
+        // Not implemented
+        return false;
+    }
+
     virtual bool GetFanTemperature(const int fanNr, int &temperatureCelcius) {
         int temp = 0;
         bool result;

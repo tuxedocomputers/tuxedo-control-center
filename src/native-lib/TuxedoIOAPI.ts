@@ -72,6 +72,11 @@ interface ITuxedoIOAPI {
      */
     getFanSpeedPercent(fanNumber: number, fanSpeedPercent: ObjWrapper<number>): boolean;
     /**
+     * Get speed in RPM from the specified fan
+     * @returns True if call succeeded, false otherwise
+     */
+    getFanSpeedRPM(fanNumber: number, fanSpeedRPM: ObjWrapper<number>): boolean;
+    /**
      * Get temperature of the sensor for the specified fan
      * @returns True if call succeeded, false otherwise
      */

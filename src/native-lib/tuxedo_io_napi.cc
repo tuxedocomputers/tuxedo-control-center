@@ -124,6 +124,16 @@ Boolean GetFanSpeedPercent(const CallbackInfo &info) {
     return Boolean::New(info.Env(), result);
 }
 
+Boolean GetFanSpeedRPM(const CallbackInfo &info) {
+    if (info.Length() != 2 || !info[0].IsNumber() || !info[1].IsObject()) { throw Napi::Error::New(info.Env(), "GetFanSpeedRPM - invalid argument"); }
+    int fanNumber = info[0].As<Number>();
+    int fanSpeedRPM;
+    bool result = io.GetFanSpeedRPM(fanNumber, fanSpeedRPM);
+    Object objWrapper = info[1].As<Object>();
+    objWrapper.Set("value", fanSpeedRPM);
+    return Boolean::New(info.Env(), result);
+}
+
 Boolean GetFanTemperature(const CallbackInfo &info) {
     if (info.Length() != 2 || !info[0].IsNumber() || !info[1].IsObject()) { throw Napi::Error::New(info.Env(), "GetFanTemperature - invalid argument"); }
     int fanNumber = info[0].As<Number>();
@@ -276,6 +286,7 @@ Object Init(Env env, Object exports) {
     exports.Set(String::New(env, "setFansAuto"), Function::New(env, SetFansAuto));
     exports.Set(String::New(env, "setFanSpeedPercent"), Function::New(env, SetFanSpeedPercent));
     exports.Set(String::New(env, "getFanSpeedPercent"), Function::New(env, GetFanSpeedPercent));
+    exports.Set(String::New(env, "getFanSpeedRPM"), Function::New(env, GetFanSpeedRPM));
     exports.Set(String::New(env, "getFanTemperature"), Function::New(env, GetFanTemperature));
 
     // Webcam

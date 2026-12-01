@@ -152,6 +152,14 @@ public:
         }
     }
 
+    virtual bool GetFanSpeedRPM(const int fanNr, int &fanSpeedRPM) {
+        if (activeInterface) {
+            return activeInterface->GetFanSpeedRPM(fanNr, fanSpeedRPM);
+        } else {
+            return false;
+        }
+    }
+
     virtual bool GetFanTemperature(const int fanNr, int &temperatureCelcius) {
         if (activeInterface) {
             return activeInterface->GetFanTemperature(fanNr, temperatureCelcius);

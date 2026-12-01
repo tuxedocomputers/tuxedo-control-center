@@ -79,6 +79,7 @@ public:
     virtual bool SetFansAuto() = 0;
     virtual bool SetFanSpeedPercent(const int fanNr, const int fanSpeedPercent) = 0;
     virtual bool GetFanSpeedPercent(const int fanNr, int &fanSpeedPercent) = 0;
+    virtual bool GetFanSpeedRPM(const int fanNr, int &fanSpeedRPM) = 0;
     virtual bool GetFanTemperature(const int fanNr, int &temperatureCelcius) = 0;
     virtual bool GetFansMinSpeed(int &minSpeed) = 0;
     virtual bool GetFansOffAvailable(bool &offAvailable) = 0;
