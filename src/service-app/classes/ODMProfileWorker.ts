@@ -122,6 +122,7 @@ export class ODMProfileWorker extends DaemonWorker {
         // prettier-ignore
         const noPlatformProfileDevices = [
             TUXEDODevice.IBPG10AMD,
+            TUXEDODevice.IBPG11AMD,
             TUXEDODevice.IBM15A10,
             TUXEDODevice.IBM16A10,
         ];

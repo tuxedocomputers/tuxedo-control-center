@@ -386,6 +386,7 @@ export enum TUXEDODevice {
     IBPG8,
     IBPG10AMD,
     IBPG10INTEL,
+    IBPG11AMD,
     IBM15A10,
     IBM15I10,
     IBM16A10,
