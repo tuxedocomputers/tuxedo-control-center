@@ -120,7 +120,9 @@ Boolean GetFanSpeedPercent(const CallbackInfo &info) {
     int fanSpeedPercent;
     bool result = io.GetFanSpeedPercent(fanNumber, fanSpeedPercent);
     Object objWrapper = info[1].As<Object>();
-    objWrapper.Set("value", fanSpeedPercent);
+    if (result) {
+        objWrapper.Set("value", fanSpeedPercent);
+    }
     return Boolean::New(info.Env(), result);
 }
 
@@ -130,7 +132,9 @@ Boolean GetFanSpeedRPM(const CallbackInfo &info) {
     int fanSpeedRPM;
     bool result = io.GetFanSpeedRPM(fanNumber, fanSpeedRPM);
     Object objWrapper = info[1].As<Object>();
-    objWrapper.Set("value", fanSpeedRPM);
+    if (result) {
+        objWrapper.Set("value", fanSpeedRPM);
+    }
     return Boolean::New(info.Env(), result);
 }
 

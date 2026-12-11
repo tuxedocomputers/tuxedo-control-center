@@ -99,7 +99,7 @@ public:
 
         int dummy;
         bool statusTemp = this->GetFanTemperature(0, dummy);
-        bool statusSpeed = this->GetFanSpeedPercent(0, dummy);
+        bool statusSpeed = this->GetFanSpeedRPM(0, dummy);
         if (!statusTemp || !statusSpeed) {
             identified = false;
             return true;

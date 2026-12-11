@@ -354,10 +354,11 @@ export class FanControlWorker extends DaemonWorker {
 
             if (this.tccd.dbusData.sensorDataCollectionStatus) {
                 const currentSpeedPercent: number = await this.fanApi.getFanSpeedPercent(fanIndex);
+                const currentSpeedRPM: number = await this.fanApi.getFanSpeedRPM(fanIndex);
 
-                await this.setFanDbusData(fanIndex, temperature, currentSpeedPercent);
+                await this.setFanDbusData(fanIndex, temperature, currentSpeedPercent, currentSpeedRPM);
             } else {
-                await this.setFanDbusData(fanIndex, temperature, -1);
+                await this.setFanDbusData(fanIndex, temperature, -1, -1);
             }
         } else {
             console.log('FanControlWorker: updateFanDbusData: Invalid temperature');
@@ -370,7 +371,12 @@ export class FanControlWorker extends DaemonWorker {
             : -1;
     }
 
-    private async setFanDbusData(fanIndex: number, currentFanTemp: number, currentSpeedPercent: number): Promise<void> {
+    private async setFanDbusData(
+        fanIndex: number,
+        currentFanTemp: number,
+        currentSpeedPercent: number,
+        currentSpeedRPM: number,
+    ): Promise<void> {
         this.dbusData.fans[fanIndex].temp = {
             timestamp: Date.now(),
             temp: currentFanTemp,
@@ -378,6 +384,10 @@ export class FanControlWorker extends DaemonWorker {
         this.dbusData.fans[fanIndex].speed = {
             timestamp: Date.now(),
             speed: currentSpeedPercent,
+        };
+        this.dbusData.fans[fanIndex].speedRPM = {
+            timestamp: Date.now(),
+            speed: currentSpeedRPM,
         };
         this.updateDbusData();
     }

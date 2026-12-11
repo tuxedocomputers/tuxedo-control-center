@@ -273,6 +273,10 @@ export class FanControlHwmon extends FanControlBaseClass {
         return Math.round((Math.min(input, fanMax) / fanMax) * 100);
     }
 
+    public async getFanSpeedRPM(fanIndex: number): Promise<number> {
+        return -1;
+    }
+
     public async clearTempValues(): Promise<void> {
         this.tempCache.clear();
     }

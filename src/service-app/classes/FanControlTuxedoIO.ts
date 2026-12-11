@@ -96,6 +96,17 @@ export class FanControlTuxedoIO extends FanControlBaseClass {
         return currentSpeedPercent.value;
     }
 
+    public async getFanSpeedRPM(fanIndex: number): Promise<number> {
+        const currentSpeedRPM: ObjWrapper<number> = { value: -1 };
+        const speedReadSuccess: boolean = ioAPI.getFanSpeedRPM(fanIndex, currentSpeedRPM);
+
+        if (!speedReadSuccess) {
+            console.log(`FanControlTuxedoIO: Fan speed read (RPM) with IO API index ${fanIndex} failed`);
+        }
+
+        return currentSpeedRPM.value;
+    }
+
     public async getFanTemperature(fanIndex: number, logging?: boolean): Promise<number> {
         const currentTemperatureCelcius: ObjWrapper<number> = { value: -1 };
         const tempReadSuccess: boolean = ioAPI.getFanTemperature(fanIndex, currentTemperatureCelcius);

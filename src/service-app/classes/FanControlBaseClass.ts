@@ -70,6 +70,7 @@ export abstract class FanControlBaseClass {
     public abstract getNumberTempsAvailable(): Promise<number>;
 
     public abstract getFanSpeedPercent(fanIndex: number): Promise<number>;
+    public abstract getFanSpeedRPM(fanIndex: number): Promise<number>;
 
     public abstract clearTempValues(): Promise<void>;
 
