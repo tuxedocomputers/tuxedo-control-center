@@ -90,7 +90,7 @@ export class FanControlTuxedoIO extends FanControlBaseClass {
         const speedReadSuccess: boolean = ioAPI.getFanSpeedPercent(fanIndex, currentSpeedPercent);
 
         if (!speedReadSuccess) {
-            console.log(`FanControlTuxedoIO: Fan speed read with IO API index ${fanIndex} failed`);
+            currentSpeedPercent.value = -1;
         }
 
         return currentSpeedPercent.value;
@@ -101,7 +101,7 @@ export class FanControlTuxedoIO extends FanControlBaseClass {
         const speedReadSuccess: boolean = ioAPI.getFanSpeedRPM(fanIndex, currentSpeedRPM);
 
         if (!speedReadSuccess) {
-            console.log(`FanControlTuxedoIO: Fan speed read (RPM) with IO API index ${fanIndex} failed`);
+            currentSpeedRPM.value = -1;
         }
 
         return currentSpeedRPM.value;
