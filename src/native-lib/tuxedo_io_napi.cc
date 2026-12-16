@@ -25,25 +25,26 @@
 
 using namespace Napi;
 
+static TuxedoIOAPI io;
+
 Boolean GetModuleInfo(const CallbackInfo &info) {
-    TuxedoIOAPI io;
     if (info.Length() != 1 || !info[0].IsObject()) { throw Napi::Error::New(info.Env(), "GetModuleInfo - invalid argument"); }
 
     Object moduleInfo = info[0].As<Object>();
     std::string version;
 
-    bool result = io.GetModuleVersion(version);
+    io.GetModuleVersion(version);
     moduleInfo.Set("version", version);
-    
+
     std::string activeInterface;
     if (io.DeviceInterfaceIdStr(activeInterface)) {
         moduleInfo.Set("activeInterface", activeInterface);
     } else {
         moduleInfo.Set("activeInterface", "inactive");
     }
-    
+
     std::string deviceIdStr;
-    io.DeviceModelIdStr(deviceIdStr);
+    bool result = io.DeviceModelIdStr(deviceIdStr);
     moduleInfo.Set("model", deviceIdStr);
 
     return Boolean::New(info.Env(), result);
@@ -65,57 +66,47 @@ static inline bool CheckMinVersionByStrings(std::string version, std::string min
     return true;
 }
 
-Boolean WmiAvailable(const CallbackInfo &info) {
-    TuxedoIOAPI io;
+Boolean InterfaceAvailable(const CallbackInfo &info) {
 
     std::string modVersion, modAPIMinVersion;
 
-    bool availability = io.GetModuleVersion(modVersion) &&
-                        io.GetModuleAPIMinVersion(modAPIMinVersion) &&
-                        CheckMinVersionByStrings(modVersion, modAPIMinVersion) &&
-                        io.WmiAvailable();
+    bool availability = io.InterfaceAvailable();
 
     return Boolean::New(info.Env(), availability);
 }
 
 Boolean SetEnableModeSet(const CallbackInfo &info) {
     if (info.Length() != 1 || !info[0].IsBoolean()) { throw Napi::Error::New(info.Env(), "SetEnableModeSet - invalid argument"); }
-    TuxedoIOAPI io;
     bool enabled = info[0].As<Boolean>();
     bool result = io.SetEnableModeSet(enabled);
     return Boolean::New(info.Env(), result);
 }
 
 Number GetFansMinSpeed(const CallbackInfo &info) {
-    TuxedoIOAPI io;
     int minSpeed = 0;
     io.GetFansMinSpeed(minSpeed);
     return Number::New(info.Env(), minSpeed);
 }
 
 Boolean GetFansOffAvailable(const CallbackInfo &info) {
-    TuxedoIOAPI io;
     bool offAvailable = true;
     io.GetFansOffAvailable(offAvailable);
     return Boolean::New(info.Env(), offAvailable);
 }
 
 Number GetNumberFans(const CallbackInfo &info) {
-    TuxedoIOAPI io;
     int nrFans = 0;
     io.GetNumberFans(nrFans);
     return Number::New(info.Env(), nrFans);
 }
 
 Boolean SetFansAuto(const CallbackInfo &info) {
-    TuxedoIOAPI io;
     bool result = io.SetFansAuto();
     return Boolean::New(info.Env(), result);
 }
 
 Boolean SetFanSpeedPercent(const CallbackInfo &info) {
     if (info.Length() != 2 || !info[0].IsNumber() || !info[1].IsNumber()) { throw Napi::Error::New(info.Env(), "SetFanSpeedPercent - invalid argument"); }
-    TuxedoIOAPI io;
 
     int fanNumber = info[0].As<Number>();
     int fanSpeedPercent = info[1].As<Number>();
@@ -125,18 +116,30 @@ Boolean SetFanSpeedPercent(const CallbackInfo &info) {
 
 Boolean GetFanSpeedPercent(const CallbackInfo &info) {
     if (info.Length() != 2 || !info[0].IsNumber() || !info[1].IsObject()) { throw Napi::Error::New(info.Env(), "GetFanSpeedPercent - invalid argument"); }
-    TuxedoIOAPI io;
     int fanNumber = info[0].As<Number>();
     int fanSpeedPercent;
     bool result = io.GetFanSpeedPercent(fanNumber, fanSpeedPercent);
     Object objWrapper = info[1].As<Object>();
-    objWrapper.Set("value", fanSpeedPercent);
+    if (result) {
+        objWrapper.Set("value", fanSpeedPercent);
+    }
+    return Boolean::New(info.Env(), result);
+}
+
+Boolean GetFanSpeedRPM(const CallbackInfo &info) {
+    if (info.Length() != 2 || !info[0].IsNumber() || !info[1].IsObject()) { throw Napi::Error::New(info.Env(), "GetFanSpeedRPM - invalid argument"); }
+    int fanNumber = info[0].As<Number>();
+    int fanSpeedRPM;
+    bool result = io.GetFanSpeedRPM(fanNumber, fanSpeedRPM);
+    Object objWrapper = info[1].As<Object>();
+    if (result) {
+        objWrapper.Set("value", fanSpeedRPM);
+    }
     return Boolean::New(info.Env(), result);
 }
 
 Boolean GetFanTemperature(const CallbackInfo &info) {
     if (info.Length() != 2 || !info[0].IsNumber() || !info[1].IsObject()) { throw Napi::Error::New(info.Env(), "GetFanTemperature - invalid argument"); }
-    TuxedoIOAPI io;
     int fanNumber = info[0].As<Number>();
     int temperatureCelcius;
     bool result = io.GetFanTemperature(fanNumber, temperatureCelcius);
@@ -146,7 +149,6 @@ Boolean GetFanTemperature(const CallbackInfo &info) {
 }
 
 Boolean SetWebcamStatus(const CallbackInfo &info) {
-    TuxedoIOAPI io;
     if (info.Length() != 1 || !info[0].IsBoolean()) { throw Napi::Error::New(info.Env(), "SetWebcamStatus - invalid argument"); }
     bool status = info[0].As<Boolean>();
     bool result = io.SetWebcam(status);
@@ -155,7 +157,6 @@ Boolean SetWebcamStatus(const CallbackInfo &info) {
 
 Boolean GetWebcamStatus(const CallbackInfo &info) {
     if (info.Length() != 1 || !info[0].IsObject()) { throw Napi::Error::New(info.Env(), "GetWebcamStatus - invalid argument"); }
-    TuxedoIOAPI io;
     bool status = false;
     bool result = io.GetWebcam(status);
     Object objWrapper = info[0].As<Object>();
@@ -206,7 +207,6 @@ Array GetOutputPorts(const CallbackInfo &info) {
 
 Boolean GetAvailableODMPerformanceProfiles(const CallbackInfo &info) {
     if (info.Length() != 1 || !info[0].IsObject()) { throw Napi::Error::New(info.Env(), "GetAvailableODMPerformanceProfiles - invalid argument"); }
-    TuxedoIOAPI io;
     Object objWrapper = info[0].As<Object>();
     std::vector<std::string> profiles;
     bool result = io.GetAvailableODMPerformanceProfiles(profiles);
@@ -221,7 +221,6 @@ Boolean GetAvailableODMPerformanceProfiles(const CallbackInfo &info) {
 Boolean SetODMPerformanceProfile(const CallbackInfo &info) {
     if (info.Length() != 1 || !info[0].IsString()) { throw Napi::Error::New(info.Env(), "SetODMPerformanceProfile - invalid argument"); }
     std::string performanceProfile = info[0].As<String>();
-    TuxedoIOAPI io;
     bool result = io.SetODMPerformanceProfile(performanceProfile);
     return Boolean::New(info.Env(), result);
 }
@@ -229,7 +228,6 @@ Boolean SetODMPerformanceProfile(const CallbackInfo &info) {
 Boolean GetDefaultODMPerformanceProfile(const CallbackInfo &info) {
     if (info.Length() != 1 || !info[0].IsObject()) { throw Napi::Error::New(info.Env(), "GetDefaultODMPerformanceProfile - invalid argument"); }
     Object objWrapper = info[0].As<Object>();
-    TuxedoIOAPI io;
     std::string profileName;
     bool result = io.GetDefaultODMPerformanceProfile(profileName);
     objWrapper.Set("value", profileName);
@@ -239,7 +237,6 @@ Boolean GetDefaultODMPerformanceProfile(const CallbackInfo &info) {
 Boolean GetTDPInfo(const CallbackInfo &info) {
     if (info.Length() != 1 || !info[0].IsArray()) { throw Napi::Error::New(info.Env(), "GetTDPInfo - invalid argument"); }
     Array tdpArray = info[0].As<Array>();
-    TuxedoIOAPI io;
     bool result;
     int nrTDPs = 0;
     std::vector<std::string> tdpDescriptors;
@@ -262,7 +259,6 @@ Boolean GetTDPInfo(const CallbackInfo &info) {
 
 Boolean SetTDPValues(const CallbackInfo &info) {
     if (info.Length() != 1 || !info[0].IsArray()) { throw Napi::Error::New(info.Env(), "SetTDP - invalid argument"); }
-    TuxedoIOAPI io;
     Array tdpValues = info[0].As<Array>();
     int nrInputs = tdpValues.Length();
     bool result;
@@ -282,7 +278,7 @@ Boolean SetTDPValues(const CallbackInfo &info) {
 Object Init(Env env, Object exports) {
     // General
     exports.Set(String::New(env, "getModuleInfo"), Function::New(env, GetModuleInfo));
-    exports.Set(String::New(env, "wmiAvailable"), Function::New(env, WmiAvailable));
+    exports.Set(String::New(env, "interfaceAvailable"), Function::New(env, InterfaceAvailable));
 
     exports.Set(String::New(env, "setEnableModeSet"), Function::New(env, SetEnableModeSet));
     exports.Set(String::New(env, "getOutputPorts"), Function::New(env, GetOutputPorts));
@@ -294,6 +290,7 @@ Object Init(Env env, Object exports) {
     exports.Set(String::New(env, "setFansAuto"), Function::New(env, SetFansAuto));
     exports.Set(String::New(env, "setFanSpeedPercent"), Function::New(env, SetFanSpeedPercent));
     exports.Set(String::New(env, "getFanSpeedPercent"), Function::New(env, GetFanSpeedPercent));
+    exports.Set(String::New(env, "getFanSpeedRPM"), Function::New(env, GetFanSpeedRPM));
     exports.Set(String::New(env, "getFanTemperature"), Function::New(env, GetFanTemperature));
 
     // Webcam

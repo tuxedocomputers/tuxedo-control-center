@@ -50,6 +50,7 @@ export class FanControlWorker extends DaemonWorker {
         fans: {
             temp: { timestamp: number; temp: number };
             speed: { timestamp: number; speed: number };
+            speedRPM: { timestamp: number; speed: number };
         }[];
     } = {
         fans: Array.from(
@@ -57,12 +58,17 @@ export class FanControlWorker extends DaemonWorker {
             (): {
                 temp: { timestamp: number; temp: number };
                 speed: { timestamp: number; speed: number };
+                speedRPM: { timestamp: number; speed: number };
             } => ({
                 temp: {
                     timestamp: -1,
                     temp: -1,
                 },
                 speed: {
+                    timestamp: -1,
+                    speed: -1,
+                },
+                speedRPM: {
                     timestamp: -1,
                     speed: -1,
                 },
@@ -122,7 +128,7 @@ export class FanControlWorker extends DaemonWorker {
 
         const modInfo = new ModuleInfo();
 
-        if (TuxedoIOAPI.wmiAvailable()) {
+        if (TuxedoIOAPI.interfaceAvailable()) {
             const status = TuxedoIOAPI.getModuleInfo(modInfo);
 
             if (!status) {
@@ -168,7 +174,9 @@ export class FanControlWorker extends DaemonWorker {
     }
 
     public async onExit(): Promise<void> {
-        await this.fanApi.exit();
+        if (this.tccd.settings.fanControlEnabled) {
+            await this.fanApi.exit();
+        }
     }
 
     private async initializeFanControl(
@@ -346,10 +354,11 @@ export class FanControlWorker extends DaemonWorker {
 
             if (this.tccd.dbusData.sensorDataCollectionStatus) {
                 const currentSpeedPercent: number = await this.fanApi.getFanSpeedPercent(fanIndex);
+                const currentSpeedRPM: number = await this.fanApi.getFanSpeedRPM(fanIndex);
 
-                await this.setFanDbusData(fanIndex, temperature, currentSpeedPercent);
+                await this.setFanDbusData(fanIndex, temperature, currentSpeedPercent, currentSpeedRPM);
             } else {
-                await this.setFanDbusData(fanIndex, temperature, -1);
+                await this.setFanDbusData(fanIndex, temperature, -1, -1);
             }
         } else {
             console.log('FanControlWorker: updateFanDbusData: Invalid temperature');
@@ -362,7 +371,12 @@ export class FanControlWorker extends DaemonWorker {
             : -1;
     }
 
-    private async setFanDbusData(fanIndex: number, currentFanTemp: number, currentSpeedPercent: number): Promise<void> {
+    private async setFanDbusData(
+        fanIndex: number,
+        currentFanTemp: number,
+        currentSpeedPercent: number,
+        currentSpeedRPM: number,
+    ): Promise<void> {
         this.dbusData.fans[fanIndex].temp = {
             timestamp: Date.now(),
             temp: currentFanTemp,
@@ -371,6 +385,10 @@ export class FanControlWorker extends DaemonWorker {
             timestamp: Date.now(),
             speed: currentSpeedPercent,
         };
+        this.dbusData.fans[fanIndex].speedRPM = {
+            timestamp: Date.now(),
+            speed: currentSpeedRPM,
+        };
         this.updateDbusData();
     }
 
@@ -378,16 +396,19 @@ export class FanControlWorker extends DaemonWorker {
         const cpu = new FanData(
             this.dbusData.fans[0].temp.timestamp,
             this.dbusData.fans[0].speed.speed,
+            this.dbusData.fans[0].speedRPM.speed,
             this.dbusData.fans[0].temp.temp,
         );
         const gpu1 = new FanData(
             this.dbusData.fans[1].temp.timestamp,
             this.dbusData.fans[1].speed.speed,
+            this.dbusData.fans[1].speedRPM.speed,
             this.dbusData.fans[1].temp.temp,
         );
         const gpu2 = new FanData(
             this.dbusData.fans[2].temp.timestamp,
             this.dbusData.fans[2].speed.speed,
+            this.dbusData.fans[2].speedRPM.speed,
             this.dbusData.fans[2].temp.temp,
         );
         const fanData: { cpu: FanData; gpu1: FanData; gpu2: FanData } = {

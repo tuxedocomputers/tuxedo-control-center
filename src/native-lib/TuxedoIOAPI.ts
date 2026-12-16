@@ -31,7 +31,7 @@ interface ITuxedoIOAPI {
      * to open the device file
      * @returns True if it's available, false otherwise
      */
-    wmiAvailable(): boolean;
+    interfaceAvailable(): boolean;
 
     /**
      * Enable/disable manual mode set (needed on some devices)
@@ -71,6 +71,11 @@ interface ITuxedoIOAPI {
      * @returns Current set speed 0-100
      */
     getFanSpeedPercent(fanNumber: number, fanSpeedPercent: ObjWrapper<number>): boolean;
+    /**
+     * Get speed in RPM from the specified fan
+     * @returns True if call succeeded, false otherwise
+     */
+    getFanSpeedRPM(fanNumber: number, fanSpeedRPM: ObjWrapper<number>): boolean;
     /**
      * Get temperature of the sensor for the specified fan
      * @returns True if call succeeded, false otherwise

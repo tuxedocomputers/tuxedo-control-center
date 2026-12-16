@@ -228,9 +228,13 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             } else {
                 this.logLine(`Starting daemon v${tccPackage.version} (node: ${process.version} arch: ${os.arch()})`);
                 const modInfo = new ModuleInfo();
-                if (TuxedoIOAPI.wmiAvailable()) {
+                if (TuxedoIOAPI.interfaceAvailable()) {
                     TuxedoIOAPI.getModuleInfo(modInfo);
-                    this.logLine(`tuxedo-io ver ${modInfo.version} [ interface: ${modInfo.activeInterface} ]`);
+                    if (modInfo.version !== '') {
+                        this.logLine(`tuxedo-io ver ${modInfo.version} [ interface: ${modInfo.activeInterface} ]`);
+                    } else {
+                        this.logLine(`tuxedo-io [ interface: ${modInfo.activeInterface} ]`);
+                    }
                 }
             }
         } else if (process.argv.includes('--stop')) {

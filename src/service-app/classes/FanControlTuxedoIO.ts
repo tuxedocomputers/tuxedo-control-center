@@ -29,11 +29,6 @@ export class FanControlTuxedoIO extends FanControlBaseClass {
                 ioAPI.setEnableModeSet(true);
                 console.log('FanControlTuxedoIO: Enabling manual mode');
             }
-            if (!fanControlEnabled) {
-                ioAPI.setFansAuto();
-                ioAPI.setEnableModeSet(false);
-                console.log('FanControlTuxedoIO: Enabling automatic mode');
-            }
 
             this.tccd.dbusData.fansOffAvailable = ioAPI.getFansOffAvailable();
             this.tccd.dbusData.fansMinSpeed = ioAPI.getFansMinSpeed();
@@ -95,10 +90,21 @@ export class FanControlTuxedoIO extends FanControlBaseClass {
         const speedReadSuccess: boolean = ioAPI.getFanSpeedPercent(fanIndex, currentSpeedPercent);
 
         if (!speedReadSuccess) {
-            console.log(`FanControlTuxedoIO: Fan speed read with IO API index ${fanIndex} failed`);
+            currentSpeedPercent.value = -1;
         }
 
         return currentSpeedPercent.value;
+    }
+
+    public async getFanSpeedRPM(fanIndex: number): Promise<number> {
+        const currentSpeedRPM: ObjWrapper<number> = { value: -1 };
+        const speedReadSuccess: boolean = ioAPI.getFanSpeedRPM(fanIndex, currentSpeedRPM);
+
+        if (!speedReadSuccess) {
+            currentSpeedRPM.value = -1;
+        }
+
+        return currentSpeedRPM.value;
     }
 
     public async getFanTemperature(fanIndex: number, logging?: boolean): Promise<number> {
@@ -131,7 +137,7 @@ export class FanControlTuxedoIO extends FanControlBaseClass {
     public async clearTempValues(): Promise<void> {}
 
     public async checkAvailable(): Promise<[boolean, boolean]> {
-        const wmiStatus: boolean = ioAPI.wmiAvailable();
+        const wmiStatus: boolean = ioAPI.interfaceAvailable();
         return [wmiStatus, wmiStatus];
     }
 
