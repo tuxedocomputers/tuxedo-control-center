@@ -101,7 +101,7 @@ along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
                         [ngClass]="{ 'not-available': !compat.tccDbusAvailable || !compat.hasCpuFan }"
                         [matTooltip]="!compat.tccDbusAvailable || !compat.hasCpuFan ? compat.compatibilityMessage : ''">
                         <mwl-gauge
-                            [max]="compat.hasCpuFanPercent ? 100 : 0"
+                            [max]="100"
                             [min]="0"
                             [value]="compat.hasCpuFanPercent ? fanData?.cpu?.speed?.data : 0"
                             [showValue]="false"
