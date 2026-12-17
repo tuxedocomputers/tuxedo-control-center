@@ -1,6 +1,6 @@
 # Changelog
 
-## [] - UNRELEASED
+## [3.2.0] - 2026-12-17
 ### Added
 - Fan control, dashboard temperature and fan speed for Nano Pro Gen15
 
