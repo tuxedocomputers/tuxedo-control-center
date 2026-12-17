@@ -29,6 +29,11 @@ export class FanControlTuxedoIO extends FanControlBaseClass {
                 ioAPI.setEnableModeSet(true);
                 console.log('FanControlTuxedoIO: Enabling manual mode');
             }
+            if (!fanControlEnabled) {
+                ioAPI.setFansAuto();
+                ioAPI.setEnableModeSet(false);
+                console.log('FanControlTuxedoIO: Enabling automatic mode');
+            }
 
             this.tccd.dbusData.fansOffAvailable = ioAPI.getFansOffAvailable();
             this.tccd.dbusData.fansMinSpeed = ioAPI.getFansMinSpeed();
