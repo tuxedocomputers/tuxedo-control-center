@@ -1,5 +1,17 @@
 # Changelog
 
+## [] - UNRELEASED
+### Added
+- Fan control, dashboard temperature and fan speed for Nano Pro Gen15
+
+  Requires optional external library libasricore packaged as
+  `tuxedo-libasricore` where available. Also compatible with a few
+  previous generations in the Nano Pro series.
+
+### Fixed
+- System profile selection for InfinityBook Pro Gen11 AMD such that the non-functioning
+  "ACPI platform profiles" are not used even though available
+
 ## [3.1.4] - 2026-11-27
 ### Added
 - Device specific profiles for Stellaris 16 Intel Gen7 and Gen8

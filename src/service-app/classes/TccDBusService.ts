@@ -72,7 +72,7 @@ export class TccDBusService extends DaemonWorker {
 
     public async onWork(): Promise<void> {
         // Make sure wmiAvailability info is updated. Is done here until it gets its own worker.
-        this.dbusData.tuxedoWmiAvailable = TuxedoIOAPI.wmiAvailable();
+        this.dbusData.tuxedoWmiAvailable = TuxedoIOAPI.interfaceAvailable();
 
         if (this.dbusData.modeReapplyPending) {
             this.interface.ModeReapplyPendingChanged();

@@ -228,9 +228,13 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             } else {
                 this.logLine(`Starting daemon v${tccPackage.version} (node: ${process.version} arch: ${os.arch()})`);
                 const modInfo = new ModuleInfo();
-                if (TuxedoIOAPI.wmiAvailable()) {
+                if (TuxedoIOAPI.interfaceAvailable()) {
                     TuxedoIOAPI.getModuleInfo(modInfo);
-                    this.logLine(`tuxedo-io ver ${modInfo.version} [ interface: ${modInfo.activeInterface} ]`);
+                    if (modInfo.version !== '') {
+                        this.logLine(`tuxedo-io ver ${modInfo.version} [ interface: ${modInfo.activeInterface} ]`);
+                    } else {
+                        this.logLine(`tuxedo-io [ interface: ${modInfo.activeInterface} ]`);
+                    }
                 }
             }
         } else if (process.argv.includes('--stop')) {
@@ -634,6 +638,8 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         dmiSKUDeviceMap.set('OMNIA08IMK2', TUXEDODevice.IBPG8);
         dmiSKUDeviceMap.set('IBP14A10MK1 / IBP15A10MK1', TUXEDODevice.IBPG10AMD);
         dmiSKUDeviceMap.set('IIBP14A10MK1 / IBP15A10MK1', TUXEDODevice.IBPG10AMD);
+        dmiSKUDeviceMap.set('IBP14AG11-XxGP4NAx', TUXEDODevice.IBPG11AMD);
+        dmiSKUDeviceMap.set('IBP15AG11-XxGP4NAx', TUXEDODevice.IBPG11AMD);
         dmiSKUDeviceMap.set('IBP15I10MK1', TUXEDODevice.IBPG10INTEL);
         dmiSKUDeviceMap.set('IBM15A10', TUXEDODevice.IBM15A10);
         dmiSKUDeviceMap.set('IBM15I10', TUXEDODevice.IBM15I10);

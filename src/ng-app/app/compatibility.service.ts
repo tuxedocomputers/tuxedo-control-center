@@ -113,7 +113,7 @@ export class CompatibilityService {
         return dGpuInfo !== undefined && this.hasFrequencyWithValue(dGpuInfo);
     }
 
-    get hasCpuFan(): boolean {
+    get hasCpuFanPercent(): boolean {
         const fanData: IDBusFanData = this.tccDbus.fanData?.value;
 
         if (!fanData) {
@@ -124,6 +124,23 @@ export class CompatibilityService {
         const cpuSpeed: TimeData = cpu?.speed;
 
         return this.hasDataWithValue(cpuSpeed);
+    }
+
+    get hasCpuFanRPM(): boolean {
+        const fanData: IDBusFanData = this.tccDbus.fanData?.value;
+
+        if (!fanData) {
+            return false;
+        }
+
+        const { cpu } = fanData;
+        const cpuSpeedRPM: TimeData = cpu?.speedRPM;
+
+        return this.hasDataWithValue(cpuSpeedRPM);
+    }
+
+    get hasCpuFan(): boolean {
+        return this.hasCpuFanPercent || this.hasCpuFanRPM;
     }
 
     get hasDGpuFan(): boolean {

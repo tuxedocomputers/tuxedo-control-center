@@ -69,7 +69,14 @@ export abstract class FanControlBaseClass {
     public abstract mapLogicToFans(numberInterfaces: number, reset: boolean): Promise<boolean>;
     public abstract getNumberTempsAvailable(): Promise<number>;
 
+    /**
+     * @returns Positive speed in percent on success, -1 on fail
+     */
     public abstract getFanSpeedPercent(fanIndex: number): Promise<number>;
+    /**
+     * @returns Positive speed in RPM on success, -1 on fail
+     */
+    public abstract getFanSpeedRPM(fanIndex: number): Promise<number>;
 
     public abstract clearTempValues(): Promise<void>;
 
