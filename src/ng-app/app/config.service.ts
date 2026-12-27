@@ -310,7 +310,7 @@ export class ConfigService implements OnDestroy {
                         resolve(true);
                     })
                     .catch((err: unknown): void => {
-                        console.error(`config.service: pkexecSetPrimeSelectAsync failed => ${err}`);
+                        console.error('config.service: pkexecSetPrimeSelectAsync failed =>', err);
                         resolve(false);
                     });
             },

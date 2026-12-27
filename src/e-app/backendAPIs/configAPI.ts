@@ -47,7 +47,7 @@ async function pkexecWriteCustomProfilesAsync(newProfileList: ITccProfile[]): Pr
         await execFile(`pkexec ${tccdExec} --new_profiles ${tmpProfilesPath}`);
         return true;
     } catch (err: unknown) {
-        console.error(`configAPI: pkexecWriteCustomProfilesAsync failed => ${err}`);
+        console.error('configAPI: pkexecWriteCustomProfilesAsync failed =>', err);
         return false;
     }
 }
@@ -118,8 +118,9 @@ ipcMain.on(
         } else {
             tccdExec = `${cwd}/dist/tuxedo-control-center/data/service/tccd`;
         }
-        // todo: error handling
-        execFile(`pkexec ${tccdExec} --new_settings ${tmpSettingsPath}`);
+        execFile(`pkexec ${tccdExec} --new_settings ${tmpSettingsPath}`).catch((err: unknown): void => {
+            console.error('configAPI: config-set-active-profile failed =>', err);
+        });
     },
 );
 
