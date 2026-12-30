@@ -47,10 +47,10 @@ tuxedo-control-center
    
    Manual instructions:
    1. Copy `tccd.service` and `tccd-sleep.service` (from `<tcc folder>/src/dist-data`) to `/etc/systemd/system/`
-   2. Execute `npm run build` in `<tcc folder>`
+   2. Execute `npm run build-debug` (or `build-prod`) in `<tcc folder>`
    3. Edit the `tccd.service` (exec start/stop) to point to `<tcc folder>/dist/tuxedo-control-center/data/service/tccd`
-   4. Copy `<tcc folder>/src/dist-data/com.tuxedocomputers.tccd.conf` to `/usr/share/dbus-1/system.d/`
-   5. Start service with `systemctl start tccd`
+   4. Copy `<tcc folder>/src/dist-data/com.tuxedocomputers.tccd-dbus.conf` to `/usr/share/dbus-1/system.d/`
+   5. Reload systemd with `systemctl daemon-reload` and start service with `systemctl start tccd`
    6. Enable autostart with `systemctl enable tccd tccd-sleep`
    7. Execute `npm run start` in `<tcc folder>` to start the GUI
 
